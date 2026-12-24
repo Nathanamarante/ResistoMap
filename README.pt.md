@@ -2,7 +2,7 @@
 
 **Rastreio de genes de resistência a antimicrobianos em 716 genomas públicos de *Salmonella enterica* do Brasil.**
 
-![Python](https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Google%20Colab-F37626?logo=jupyter&logoColor=white)
 ![BLAST+](https://img.shields.io/badge/BLAST%2B-2.12.0-005571)
 ![Status](https://img.shields.io/badge/status-vers%C3%A3o%20da%20disciplina%2C%20em%20refatora%C3%A7%C3%A3o-orange)
@@ -178,8 +178,10 @@ Abaixo do bloco intrínseco, os determinantes adquiridos que o rastreio detectou
 **Comparação entre grupos.** Contando as sequências de referência por genoma nas seis categorias padronizadas
 de fonte de isolamento, um teste de Kruskal–Wallis rejeita a igualdade das distribuições (H = 115,9,
 p = 2,3 × 10⁻²³, n = 716). Alimento (carne e processados) teve a maior média (12,3, n = 55) e os isolados
-clínicos a menor (8,1, n = 112). Como a contagem é dominada por genes intrínsecos, isso compara mais conteúdo
-genômico do que resistência; precisa ser refeito só com determinantes adquiridos.
+clínicos a menor (8,1, n = 112). Duas coisas limitam o que isso pode significar: a contagem é dominada por
+genes intrínsecos, então compara mais conteúdo genômico do que resistência, e 433 dos 716 genomas caem na
+categoria `Outros/Desconhecido` (problema 8). Precisa ser refeito só com determinantes adquiridos e só com os
+isolados classificados.
 
 **Multirresistência.** O notebook reporta 0% de MDR em uma célula e 100% na seguinte. Os dois são artefatos.
 Veja o problema 5.
@@ -218,7 +220,9 @@ circulam. Medido no nível de família de genes contra as chamadas do AMRFinderP
 este rastreio recupera **692 de 2.064 determinantes adquiridos — 33,5%**. As maiores perdas: `tet(A)` em 296
 genomas, o grupo `sul` em 334, `aph(3'')-Ib` em 79, `aph(6)-Id` em 78, `tet(B)` em 62, o grupo `dfrA` em 82,
 `floR` em 37 — nenhum deles é sequer procurado. 338 genomas saem deste rastreio sem nenhum determinante
-adquirido; o AMRFinderPlus encontra pelo menos um em 46 deles e não reporta nada para outros 41.
+adquirido. Destes, o AMRFinderPlus também não encontra nenhum em 251 — aí o rastreio está certo —, encontra
+pelo menos um em 46 e não tem entrada em `AMR genotypes` para os 41 restantes, que portanto não podem ser
+conferidos.
 
 **5. Os dois números de multirresistência são artefatos.** O mapa de classes de droga é indexado por uma
 coluna `fasta_header` que não bate com os nomes das colunas da matriz, então todo gene cai em
@@ -240,11 +244,18 @@ local; os 127 restantes trazem texto livre que nunca foi normalizado (`Brazil:Sa
 exemplo, que Goiás tem a maior média de genes — vêm de poucos registros cada e devem ser removidas, não
 refeitas.
 
-**8. Genótipo não é fenótipo.** Nenhum dado de teste de sensibilidade é usado em lugar algum. A presença de um
+**8. A comparação por fonte está 60% sem classificação.** A padronização da fonte de isolamento mapeia o texto
+livre do NCBI em seis categorias por meio de uma tabela de correspondência escrita à mão. O que não está na
+tabela cai em `Outros/Desconhecido`, e é aí que ficam **433 dos 716 genomas** — mais do que as cinco categorias
+nomeadas somadas. O teste de Kruskal–Wallis roda sobre as seis, de modo que o maior grupo dele é justamente o
+que não tem significado. O teste precisa ser refeito só com os isolados classificados, e a tabela de
+correspondência precisa ser estendida até que a fatia sem classificação seja pequena o bastante para relatar.
+
+**9. Genótipo não é fenótipo.** Nenhum dado de teste de sensibilidade é usado em lugar algum. A presença de um
 gene é uma afirmação sobre sequência, não sobre o isolado ser resistente no laboratório, muito menos no
 paciente.
 
-**9. Não roda a partir de um clone.** Todos os caminhos são caminhos absolutos do Google Drive; várias células
+**10. Não roda a partir de um clone.** Todos os caminhos são caminhos absolutos do Google Drive; várias células
 estão desativadas por `'''`, o que também quebra o *Executar tudo*; 389 das 716 montagens e nenhuma das duas
 tabelas de entrada necessárias estão no repositório; nenhum arquivo de ambiente fixa versão alguma, e as
 versões de BLAST e do CARD usadas não ficaram registradas. A célula de "auditoria de reprodutibilidade" no fim
@@ -263,7 +274,8 @@ O notebook como está versionado não roda fora do Drive do autor. Para refazer 
 3. `aro_index.tsv` e `nucleotide_fasta_protein_homolog_model.fasta` do CARD, em
    <https://card.mcmaster.ca/download>, mais o `referencia_card_salmonella.csv` derivado que a primeira seção
    do notebook, hoje desativada, constrói.
-4. BLAST+ (`apt-get install ncbi-blast+`; 2.12.0 na execução original) e Python 3.10 com Biopython, pandas,
+4. BLAST+ (`apt-get install ncbi-blast+`; 2.12.0 na execução original) e Python 3.13, o runtime do Colab na
+   época, com Biopython, pandas,
    numpy, scipy, matplotlib, seaborn, networkx e scikit-learn.
 5. Todo caminho `/content/drive/MyDrive/Colab Notebooks/ResistoMap/...` reescrito para um caminho local.
 
@@ -293,7 +305,7 @@ desenho já tomadas:
 ## Disciplina, autoria e créditos
 
 Projeto final de **Ambientes de Computação**, disciplina de pós-graduação do Programa de Bioinformática da
-Universidade Federal de Minas Gerais (UFMG), cursada como aluno não regular no segundo semestre de 2026.
+Universidade Federal de Minas Gerais (UFMG), cursada como aluno não regular em setembro e outubro de 2026.
 
 Todos os commits deste repositório foram feitos por **Nathan Bryce Amarante de Sá**
 ([@Nathanamarante](https://github.com/Nathanamarante)) — biomédico, mestrando em Bioinformática na UFMG.

@@ -2,7 +2,7 @@
 
 **Screening antimicrobial resistance genes in 716 publicly available *Salmonella enterica* genomes from Brazil.**
 
-![Python](https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Google%20Colab-F37626?logo=jupyter&logoColor=white)
 ![BLAST+](https://img.shields.io/badge/BLAST%2B-2.12.0-005571)
 ![Status](https://img.shields.io/badge/status-coursework%20version%2C%20being%20reworked-orange)
@@ -179,8 +179,9 @@ Below the intrinsic block, the acquired determinants the screen did detect, by n
 **Group comparison.** Counting reference sequences per genome across the six standardised isolation-source
 categories, a Kruskal–Wallis test rejects equality of distributions (H = 115.9, p = 2.3 × 10⁻²³, n = 716).
 Food (meat and processed products) had the highest mean count (12.3, n = 55) and clinical isolates the lowest
-(8.1, n = 112). Because the count is dominated by intrinsic genes, this compares genome content more than it
-compares resistance; it should be re-run on acquired determinants only.
+(8.1, n = 112). Two things limit what this can mean: the count is dominated by intrinsic genes, so it compares
+genome content more than resistance, and 433 of the 716 genomes sit in the `Outros/Desconhecido` category
+(issue 8). It should be re-run on acquired determinants only, and on classified isolates only.
 
 **Multidrug resistance.** The notebook reports 0% MDR in one cell and 100% MDR in the next. Both are
 artefacts. See issue 5.
@@ -218,8 +219,9 @@ assemblies: `CMY-23` is `blaCMY-2` (187 genomes in both), `CTX-M-4/5/6/7` is `bl
 family level against the AMRFinderPlus calls for the same 675 genomes, this screen recovers **692 of 2,064
 acquired determinants — 33.5%**. The largest misses: `tet(A)` in 296 genomes, the `sul` group in 334,
 `aph(3'')-Ib` in 79, `aph(6)-Id` in 78, `tet(B)` in 62, the `dfrA` group in 82, `floR` in 37 — none of which
-is ever searched for. 338 genomes come out of this screen with no acquired determinant at all; AMRFinderPlus
-finds at least one in 46 of them, and reports nothing for a further 41.
+is ever searched for. 338 genomes come out of this screen with no acquired determinant at all. Of those,
+AMRFinderPlus also finds none in 251 — the screen is right about them — finds at least one in 46, and has no
+`AMR genotypes` entry for the remaining 41, so they cannot be checked either way.
 
 **5. Both multidrug-resistance numbers are artefacts.** The drug-class map is keyed on a `fasta_header` column
 that does not match the matrix column names, so every gene falls through to `Outros/Desconhecido`: the
@@ -240,11 +242,18 @@ location; the remaining 127 carry free-text strings that were never normalised (
 instance that Goiás has the highest mean gene count — are drawn from a handful of records each and should be
 removed rather than re-run.
 
-**8. Genotype is not phenotype.** No susceptibility testing data is used anywhere. The presence of a gene is a
+**8. The source comparison is 60% unclassified.** The isolation-source standardisation maps NCBI's free text
+onto six categories through a hand-written lookup table. Anything not in the table falls into
+`Outros/Desconhecido`, and that is where **433 of the 716 genomes** end up — more than the five named
+categories put together. The Kruskal–Wallis test is run across all six, so the largest group in it is the one
+with no meaning. The test should be re-run on the classified isolates only, and the lookup table extended
+until the unclassified share is small enough to report.
+
+**9. Genotype is not phenotype.** No susceptibility testing data is used anywhere. The presence of a gene is a
 statement about sequence, not about whether the isolate would be resistant in the laboratory, let alone in a
 patient.
 
-**9. It does not run from a clone.** All paths are absolute Google Drive paths; several cells are disabled by
+**10. It does not run from a clone.** All paths are absolute Google Drive paths; several cells are disabled by
 wrapping them in `'''`, which also breaks *Run all*; 389 of the 716 assemblies and none of the two required
 input tables are in the repository; no environment file pins any version, and the BLAST and CARD versions used
 are not recorded. The "reproducibility audit" cell at the end only checks that files exist on the author's
@@ -262,7 +271,8 @@ The notebook as committed will not run anywhere but the author's Drive. To re-ru
 3. CARD's `aro_index.tsv` and `nucleotide_fasta_protein_homolog_model.fasta` from
    <https://card.mcmaster.ca/download>, plus the derived `referencia_card_salmonella.csv` that the first,
    now-disabled, section of the notebook builds.
-4. BLAST+ (`apt-get install ncbi-blast+`; 2.12.0 in the original run) and Python 3.10 with Biopython, pandas,
+4. BLAST+ (`apt-get install ncbi-blast+`; 2.12.0 in the original run) and Python 3.13, the Colab runtime at the
+   time, with Biopython, pandas,
    numpy, scipy, matplotlib, seaborn, networkx and scikit-learn.
 5. Every `/content/drive/MyDrive/Colab Notebooks/ResistoMap/...` path rewritten to a local path.
 
@@ -293,7 +303,7 @@ decisions already taken:
 
 Final project for **Ambientes de Computação** (Computing Environments), a graduate course of the
 Bioinformatics programme at the Universidade Federal de Minas Gerais (UFMG), taken as a non-degree student in
-the second semester of 2026.
+September and October 2026.
 
 Every commit in this repository was made by **Nathan Bryce Amarante de Sá**
 ([@Nathanamarante](https://github.com/Nathanamarante)) — Biomedical Sciences graduate, MSc student in
