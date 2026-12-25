@@ -5,23 +5,32 @@ Standard library only (Python 3.8+). Run from anywhere:
 
     python3 audit/check_readme_numbers.py
 
-Two tables are read, both written by ResistoMap.ipynb and committed under
+It reads only committed files. Two tables written by ResistoMap.ipynb, under
 Data/ResistoMap/NCBI Salmonella Enterica/data_arquivos/:
 
     5_remoção_duplicatas/remoção_duplicatas.csv   the 716-genome cohort with its NCBI metadata
     6_genes_resistencia/genes_resistência.csv     the BLASTn rows that passed the notebook's filters
 
-Sections 1 to 3 use nothing else. Section 4 uses the `AMR genotypes` column of the cohort
-table. That column is not a result of this project and the notebook never reads it: it
+plus, in section 3, the names of the committed FASTA files and `data_summary.tsv`, and in
+section 5 the notebook itself, from which two lookup tables are read as written and applied
+again to the cohort.
+
+Section 4 uses the `AMR genotypes` column of the cohort table. That column is not a result of this project and the notebook never reads it: it
 arrives with the NCBI Pathogen Detection isolate export and holds the AMRFinderPlus calls
 that NCBI computes for every assembly it processes
 (https://ftp.ncbi.nlm.nih.gov/pathogen/ReadMe.txt). It is used here, after the fact, as an
 outside reference for what the notebook's BLAST screen found and what it missed.
 AMRFinderPlus itself was never run in this project.
 
-This script was written in December 2026, after the course project was finished.
+What it cannot recompute, because the files are not in the repository: anything about the
+4,783-record isolate export, the 774 assembly files or the 75-sequence query set. The README
+quotes those from the notebook's saved outputs.
+
+This script was written in December 2026, after the last change to the notebook's code.
 """
+import ast
 import csv
+import json
 import re
 import statistics
 from collections import Counter, defaultdict
@@ -205,6 +214,16 @@ print(f"assemblies identifiable from this repository {len(known)} "
       f"(cohort plus committed FASTA); they sit in rows {rows[0]}-{rows[-1]} of that table")
 print(f"   latest submission date among them         {latest}; "
       f"{sum(r['Submission Date'] > latest for r in summary)} listed assemblies are newer")
+print(f"   rows {rows[0]}-{rows[-1]} that match no cohort row and no committed FASTA: "
+      f"{rows[-1] - rows[0] + 1 - len(rows)}")
+rest = summary[rows[-1]:]
+cut = min(r["Submission Date"] for r in rest)
+late = sorted((summary[i - 1]["Submission Date"], accessions[i - 1]) for i in rows
+              if summary[i - 1]["Submission Date"] > cut)
+print(f"   assemblies listed after row {rows[-1]}            {len(rest)}, "
+      f"submitted from {cut} to {max(r['Submission Date'] for r in rest)}")
+print(f"   identifiable assemblies submitted after {cut}: {len(late)} of {len(known)}"
+      + "".join(f"; {a} ({d})" for d, a in late))
 
 # ----------------------------------------------------------------------------- 4
 title("4. COMPARISON WITH THE `AMR genotypes` COLUMN (NCBI's AMRFinderPlus calls)")
@@ -263,8 +282,8 @@ concordance("primary: gene groups, every non-POINT entry", group)
 concordance("NCBI entries tagged COMPLETE only", group, complete_only=True)
 strict = ("sul", "mcr", "fosa")
 concordance("sul1/2/3, mcr-1/9 and fosA3/7 kept apart", lambda x: group(x, strict))
-concordance("fosA7 left out on both sides (chromosomal in Heidelberg)",
-            lambda x: group(x, strict), drop=("fosa7",))
+concordance("primary rule with fosA7 left out on both sides",
+            lambda x: group(x, ("fosa",)), drop=("fosa7",))
 concordance("exact allele label required", allele)
 
 both = defaultdict(lambda: [set(), set()])
@@ -352,8 +371,128 @@ def serotype(g):
 print()
 fos = carriers["FosA7"]
 heid = {g for g in genomes if serotype(g) == "Heidelberg"}
-print(f"FosA7 by BLAST: {len(fos)} genomes; computed serotype Heidelberg: {len(heid)} genomes; "
-      f"both: {len(fos & heid)}")
+print(f"FosA7 by BLAST: {len(fos)} genomes; serotype computed by NCBI is Heidelberg: "
+      f"{len(heid)} genomes; both: {len(fos & heid)}")
 print("   FosA7 carriers by computed serotype:      "
       + ", ".join(f"{k or '(blank)'} {v}" for k, v in
                   ranked(Counter(serotype(g) for g in fos), 6)))
+heid_sub = {g for g in genomes if meta[g]["Serovar"] == "Heidelberg"}
+print(f"   by the submitter's `Serovar` column instead: Heidelberg {len(heid_sub)} genomes, "
+      f"{len(fos & heid_sub)} of them with FosA7; the column is blank for "
+      f"{sum(not meta[g]['Serovar'] for g in genomes)} of {len(genomes)} genomes")
+fos_ncbi = {g: {t for n, t in ncbi[g] if group(n, ("fosa",)) == "fosa7"} for g in compared}
+fos_ncbi = {g: t for g, t in fos_ncbi.items() if t}
+print(f"   NCBI reports fosA7 in {len(fos_ncbi)} genomes "
+      f"({sum('COMPLETE' in t for t in fos_ncbi.values())} complete, "
+      f"{sum('COMPLETE' not in t for t in fos_ncbi.values())} partial only); "
+      f"without a BLAST FosA7 hit: {len(set(fos_ncbi) - fos)}")
+
+print()
+print("Misses inside the gene groups that do have a BLAST hit somewhere:")
+inside = defaultdict(Counter)
+for g in compared:
+    b = blast_set(g, group)
+    by_group = defaultdict(set)
+    for name, tag in ncbi[g]:
+        if tag != "POINT" and name not in INTRINSIC_NCBI:
+            by_group[group(name)].add(name if tag == "COMPLETE" else f"{name} (partial)")
+    for k, names in by_group.items():
+        if both[k][1] and k not in b:
+            inside[k][" + ".join(sorted(names))] += 1
+for k, seen in sorted(inside.items(), key=lambda kv: (-sum(kv[1].values()), kv[0])):
+    print(f"   {k:6s} {sum(seen.values()):3d} genomes: "
+          + "; ".join(f"{name} {n}" for name, n in ranked(seen)))
+
+# ----------------------------------------------------------------------------- 5
+title("5. THE NOTEBOOK'S OWN LOOKUP TABLES, APPLIED AGAIN (README issues 8, 10 and 13)")
+notebook = json.loads((ROOT / "ResistoMap.ipynb").read_text(encoding="utf-8"))
+cells = ["".join(c["source"]) for c in notebook["cells"]]
+kinds = [c["cell_type"] for c in notebook["cells"]]
+print(f"notebook cells                               {len(cells)}, {kinds.count('code')} of them code")
+TRIPLE = "'" * 3
+open_quotes = [i for i, (src, kind) in enumerate(zip(cells, kinds))
+               if kind == "code" and src.count(TRIPLE) % 2]
+print(f"code cells with an unclosed {TRIPLE} string         {len(open_quotes)} "
+      f"(cell index {', '.join(map(str, open_quotes))}, counted from 0)")
+
+
+def literal(name):
+    """Read a dictionary exactly as the notebook defines it."""
+    found = [m for src in cells for m in re.finditer(name + r"\s*=\s*(\{.*?\n\s*\})", src, re.S)]
+    if len(found) != 1:
+        raise SystemExit(f"expected one definition of {name} in the notebook, found {len(found)}")
+    return ast.literal_eval(found[0].group(1))
+
+
+sources = literal("tabela_correspondencia_fontes")
+original = Counter(r["Fonte_Original"] for r in cohort)
+same = sum(sources.get(r["Fonte_Original"], "Outros/Desconhecido") == r["Fonte_Padronizada"]
+           for r in cohort)
+print()
+print(f"isolation-source table                       {len(sources)} entries onto "
+      f"{len(set(sources.values()))} categories; exact lookup reproduces the "
+      f"committed column in {same} of {len(cohort)} rows")
+print(f"   entries that occur in the cohort          {sum(k in original for k in sources)}")
+placeholders = {k: n for k, n in original.items() if k.lower().startswith("not ")}
+print(f"   unclassified strings that are placeholders: {sum(placeholders.values())} genomes ("
+      + ", ".join(f"{k} {n}" for k, n in ranked(Counter(placeholders))) + ")")
+for k in ("fresh water stream", "dam water"):
+    print(f"   `{k}` in the cohort: {original[k]} genomes")
+
+states = literal("dicionario_estados")
+
+
+def state_of(location):
+    """The notebook's `mapear_estado`: first key found anywhere in the lower-cased string."""
+    low = location.lower()
+    for key, code in states.items():
+        if key in low:
+            return code, key
+    return "Outros", None
+
+
+# Where the six strings below really are. Checked by hand; everything else the notebook maps
+# is mapped to the right state.
+REAL_STATE = {
+    "Brazil: Curitiba": "PR",
+    "Brazil: Fraiburgo, SC": "SC",
+    "Brazil: Mato Grosso do Sul": "MS",
+    "Brazil: Ribeirao Preto": "SP",
+    "Brazil: Rio de Janeiro, Sao Jose do Vale do Rio Preto": "RJ",
+    "Brazil:Paraiba": "PB",
+}
+print()
+print(f"state table                                  {len(states)} keys for "
+      f"{len(set(states.values()))} states, matched as substrings")
+by_state = defaultdict(list)
+wrong = unmapped = 0
+for r in cohort:
+    code, key = state_of(r["Location"])
+    by_state[code].append(len(hits[r["BioSample"]]))
+    if r["Location"] != "Brazil" and code == "Outros":
+        unmapped += 1
+    wrong += r["Location"] in REAL_STATE and REAL_STATE[r["Location"]] != code
+mapped = len(cohort) - len(by_state["Outros"])
+print(f"   records given a state                     {mapped}; with a place named and no state "
+      f"found: {unmapped}; given the wrong state: {wrong}")
+print("   genomes and mean count per state:         "
+      + ", ".join(f"{k} {len(v)} ({statistics.mean(v):.2f})" for k, v in
+                  sorted(by_state.items(), key=lambda kv: (-statistics.mean(kv[1]), kv[0]))
+                  if k != "Outros"))
+print("   wrong assignments:")
+for location, n in sorted(loc.items()):
+    if location in REAL_STATE:
+        code, key = state_of(location)
+        print(f"      {n} x {location!r}: counted as {code} through the key {key!r}, "
+              f"is in {REAL_STATE[location]}")
+
+checked = [m for src in cells if "entradas_esperadas = [" in src
+           for m in re.findall(r'"([^"/]+\.(?:csv|png))"', src)]
+present = {p.name for p in DATA.rglob("*") if p.is_file()}
+absent = [name for name in checked if name not in present]
+print()
+print(f"files the notebook's final cell checks       {len(checked)} "
+      f"({sum(n.endswith('.csv') for n in checked)} tables, "
+      f"{sum(n.endswith('.png') for n in checked)} figures); "
+      f"not in this repository: {len(absent)}")
+print("   " + ", ".join(absent))
