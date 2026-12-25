@@ -5,15 +5,15 @@
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Google%20Colab-F37626?logo=jupyter&logoColor=white)
 ![BLAST+](https://img.shields.io/badge/BLAST%2B-2.12.0-005571)
-![Status](https://img.shields.io/badge/status-vers%C3%A3o%20da%20disciplina%2C%20em%20refatora%C3%A7%C3%A3o-orange)
+![Status](https://img.shields.io/badge/status-descontinuado%2C%20reescrita%20planejada-lightgrey)
 
 🇬🇧 [Read in English](README.md)
 
-> **Leia isto primeiro.** Este repositório é a **versão da disciplina**, mantida pública como registro de onde
-> o projeto começou. Ele roda de ponta a ponta no Google Drive do autor e os números abaixo são os números que
-> ele produziu — mas vários estão errados, e a seção [Problemas conhecidos](#problemas-conhecidos) diz quais,
-> por quê e de quanto é o erro. Uma versão refeita, construída como workflow conteinerizado em torno do
-> AMRFinderPlus, está em andamento; este README vai apontar para ela quando existir.
+> **Leia isto primeiro.** Este projeto foi **descontinuado** e este repositório não será mais atualizado. Ele é
+> a **versão da disciplina**, mantida pública como registro de onde o trabalho começou. Roda de ponta a ponta no
+> Google Drive do autor e os números abaixo são os números que ele produziu — mas vários estão errados, e a
+> seção [Problemas conhecidos](#problemas-conhecidos) diz quais, por quê e de quanto é o erro. A análise será
+> reescrita do zero no [ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr); em dezembro de 2026 essa reescrita ainda não começou.
 
 ---
 
@@ -26,7 +26,7 @@
 - [Resultados, como foram produzidos](#resultados-como-foram-produzidos)
 - [Problemas conhecidos](#problemas-conhecidos)
 - [Como reproduzir](#como-reproduzir)
-- [O que muda na refatoração](#o-que-muda-na-refatoração)
+- [O que a reescrita vai mudar](#o-que-a-reescrita-vai-mudar)
 - [Disciplina, autoria e créditos](#disciplina-autoria-e-créditos)
 - [Referências](#referências)
 - [Licença e termos dos dados](#licença-e-termos-dos-dados)
@@ -283,15 +283,16 @@ Conte com algumas horas de BLAST para 716 genomas em uma máquina só.
 
 ---
 
-## O que muda na refatoração
+## O que a reescrita vai mudar
 
-A refatoração é um repositório à parte, construído marco a marco como pipeline reprodutível. As decisões de
-desenho já tomadas:
+Este repositório foi descontinuado. A análise será reescrita do zero no
+[ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr), como pipeline reprodutível construído marco a marco. Em dezembro de 2026 esse trabalho
+ainda não começou. O desenho planejado para ele:
 
 - **AMRFinderPlus como chamador**, com o Reference Gene Catalog e a opção `--organism Salmonella`, para que a
   nomenclatura de alelos, as mutações pontuais e a distinção entre intrínseco e adquirido venham de uma fonte
-  curada, e não de um limiar de identidade do BLAST. O rastreio por BLAST é mantido como segundo método
-  independente, e a concordância entre os dois vira resultado por si só.
+  curada, e não de um limiar de identidade do BLAST. O rastreio por BLAST será mantido como segundo método
+  independente, e a concordância entre os dois será relatada como resultado por si só.
 - **Nextflow + contêineres**, com toda ferramenta e toda versão de banco fixadas e registradas no manifesto da
   execução.
 - **Coorte declarada**: data da exportação, filtros e lista de accessions versionados no repositório, com os

@@ -5,15 +5,15 @@
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Google%20Colab-F37626?logo=jupyter&logoColor=white)
 ![BLAST+](https://img.shields.io/badge/BLAST%2B-2.12.0-005571)
-![Status](https://img.shields.io/badge/status-coursework%20version%2C%20being%20reworked-orange)
+![Status](https://img.shields.io/badge/status-discontinued%2C%20rewrite%20planned-lightgrey)
 
 🇧🇷 [Leia em português](README.pt.md)
 
-> **Read this first.** This repository is the **coursework version** of the project, kept public as a record of
-> where it started. It runs end to end on the author's Google Drive and the numbers below are the numbers it
-> produced — but several of them are wrong, and the section [Known issues](#known-issues) says exactly which
-> ones, why, and how far off they are. A reworked version, built as a containerised workflow around
-> AMRFinderPlus, is in progress; this README will link to it when it exists.
+> **Read this first.** This project is **discontinued** and this repository will not be updated. It is the
+> **coursework version**, kept public as a record of where the work started. It runs end to end on the author's
+> Google Drive and the numbers below are the numbers it produced — but several of them are wrong, and the
+> section [Known issues](#known-issues) says exactly which ones, why, and how far off they are. The analysis
+> will be rewritten from scratch in [ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr); as of December 2026 that rewrite has not started.
 
 ---
 
@@ -26,7 +26,7 @@
 - [Results, as produced](#results-as-produced)
 - [Known issues](#known-issues)
 - [Reproducing it](#reproducing-it)
-- [What the rework changes](#what-the-rework-changes)
+- [What the rewrite will change](#what-the-rewrite-will-change)
 - [Course, authorship and credits](#course-authorship-and-credits)
 - [References](#references)
 - [Licence and data terms](#licence-and-data-terms)
@@ -280,15 +280,16 @@ Expect a few hours of BLAST on 716 genomes on a single machine.
 
 ---
 
-## What the rework changes
+## What the rewrite will change
 
-The rework is a separate repository, built milestone by milestone as a reproducible pipeline. The design
-decisions already taken:
+This repository is discontinued. The analysis will be rewritten from scratch in
+[ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr), as a reproducible pipeline built milestone by milestone. As of December 2026 that work
+has not started. The design planned for it:
 
 - **AMRFinderPlus as the caller**, with the Reference Gene Catalog and the `--organism Salmonella` option, so
   that allele naming, point mutations and the intrinsic/acquired distinction come from a curated source
-  instead of from a BLAST identity threshold. The BLAST screen is kept as a second, independent method, and
-  the agreement between the two is reported as a result in its own right.
+  instead of from a BLAST identity threshold. The BLAST screen will be kept as a second, independent method,
+  and the agreement between the two reported as a result in its own right.
 - **Nextflow + containers**, with every tool and every database version pinned and recorded in the run
   manifest.
 - **A declared cohort**: export date, filters and accession list versioned in the repository, data downloaded
