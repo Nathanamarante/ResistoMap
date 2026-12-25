@@ -5,19 +5,21 @@ Standard library only (Python 3.8+). Run from anywhere:
 
     python3 audit/check_readme_numbers.py
 
-It reads only committed files. Two tables written by ResistoMap.ipynb, under
+Run it on a clean clone. It reads two tables written by ResistoMap.ipynb, under
 Data/ResistoMap/NCBI Salmonella Enterica/data_arquivos/:
 
     5_remoção_duplicatas/remoção_duplicatas.csv   the 716-genome cohort with its NCBI metadata
     6_genes_resistencia/genes_resistência.csv     the BLASTn rows that passed the notebook's filters
 
-plus, in section 3, the names of the committed FASTA files and `data_summary.tsv`, and in
-section 5 the notebook itself, from which two lookup tables are read as written and applied
-again to the cohort.
+plus, in section 3, `data_summary.tsv` and the names of the FASTA files in that folder, and in
+section 5 the first MDR table and the notebook itself: its cell counts, two of its lookup
+tables, applied again to the cohort, and the list of files its final cell checks. Extra files
+placed in the data folder change the file counts of sections 3 and 5.
 
-Section 4 uses the `AMR genotypes` column of the cohort table. That column is not a result of this project and the notebook never reads it: it
-arrives with the NCBI Pathogen Detection isolate export and holds the AMRFinderPlus calls
-that NCBI computes for every assembly it processes
+Section 4 uses the `AMR genotypes` column of the cohort table. That column is not a result of
+this project, and no cell of the notebook uses its content (one cell lists it and counts its
+missing values). It arrives with the NCBI Pathogen Detection isolate export and holds the
+AMRFinderPlus calls that NCBI computes for every assembly it processes
 (https://ftp.ncbi.nlm.nih.gov/pathogen/ReadMe.txt). It is used here, after the fact, as an
 outside reference for what the notebook's BLAST screen found and what it missed.
 AMRFinderPlus itself was never run in this project.
@@ -153,6 +155,10 @@ for gs, refs in ordered:
     full = sum(i == 100.0 for i in idents)
     print(f"{len(gs):7d}  {min(idents):6.2f}-{max(idents):6.2f}; {full:3d} at 100%            "
           f"{', '.join(sorted(refs))}")
+tem1 = best["TEM-1"].values()
+print()
+print(f"best identity of the TEM-1 reference alone   {max(tem1):.2f}, "
+      f"{sum(i == 100.0 for i in tem1)} genomes at 100%")
 
 # ----------------------------------------------------------------------------- 2
 title("2. THE CHROMOSOMAL BLOCK (README issue 1)")
@@ -348,6 +354,9 @@ neg_some = [g for g in neg if g in ncbi and ncbi_set(g, group)]
 neg_blank = [g for g in neg if g not in ncbi]
 print(f"Genomes with no BLAST hit outside the chromosomal block: {len(neg)}")
 print(f"   NCBI reports no acquired gene either      {len(neg_none)}")
+with_point = sum(any(t == "POINT" for _, t in ncbi[g]) for g in neg_none)
+print(f"      with nothing but the mds genes in the column: {len(neg_none) - with_point}; "
+      f"with a point mutation too: {with_point}")
 print(f"   NCBI reports at least one                 {len(neg_some)}")
 what = Counter()
 for g in neg_some:
@@ -404,7 +413,7 @@ for k, seen in sorted(inside.items(), key=lambda kv: (-sum(kv[1].values()), kv[0
           + "; ".join(f"{name} {n}" for name, n in ranked(seen)))
 
 # ----------------------------------------------------------------------------- 5
-title("5. THE NOTEBOOK'S OWN LOOKUP TABLES, APPLIED AGAIN (README issues 8, 10 and 13)")
+title("5. THE NOTEBOOK'S OWN LOOKUP TABLES, APPLIED AGAIN (README issues 7 to 10 and 13)")
 notebook = json.loads((ROOT / "ResistoMap.ipynb").read_text(encoding="utf-8"))
 cells = ["".join(c["source"]) for c in notebook["cells"]]
 kinds = [c["cell_type"] for c in notebook["cells"]]
@@ -424,6 +433,12 @@ def literal(name):
     return ast.literal_eval(found[0].group(1))
 
 
+mdr = read(one("9_*/classificacao_mdr.csv"))
+print()
+print("first MDR table, genomes by (label, number of classes): "
+      + ", ".join(f"({r[0]}, {r[1]}) {n}" for r, n in ranked(Counter(
+          (r["MDR"], r["N_Classes_Resistentes"]) for r in mdr))))
+
 sources = literal("tabela_correspondencia_fontes")
 original = Counter(r["Fonte_Original"] for r in cohort)
 same = sum(sources.get(r["Fonte_Original"], "Outros/Desconhecido") == r["Fonte_Padronizada"]
@@ -433,6 +448,11 @@ print(f"isolation-source table                       {len(sources)} entries onto
       f"{len(set(sources.values()))} categories; exact lookup reproduces the "
       f"committed column in {same} of {len(cohort)} rows")
 print(f"   entries that occur in the cohort          {sum(k in original for k in sources)}")
+saved = "".join("".join(o.get("text", "")) for c in notebook["cells"] for o in c.get("outputs", []))
+listing = saved.split("DISTRIBUIÇÃO POR FONTE DE ISOLAMENTO ===")[1].split("Name: count")[0]
+top = [k for k in re.findall(r"^(\S.*?)\s{2,}\d+$", listing, re.M) if k != "NaN"]
+print(f"   the notebook's saved output lists the {len(top)} most frequent named sources of the export; "
+      f"{sum(k in sources for k in top)} of them are in the table")
 placeholders = {k: n for k, n in original.items() if k.lower().startswith("not ")}
 print(f"   unclassified strings that are placeholders: {sum(placeholders.values())} genomes ("
       + ", ".join(f"{k} {n}" for k, n in ranked(Counter(placeholders))) + ")")

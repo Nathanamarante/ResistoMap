@@ -11,19 +11,19 @@
 
 > **Leia isto primeiro.** Este projeto foi **descontinuado** e este repositório não será mais atualizado. Ele é
 > a **versão da disciplina**, mantida pública como registro de onde o trabalho começou. A análise será
-> reescrita do zero no [ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr); em dezembro de 2026
-> essa reescrita ainda não começou.
+> reescrita do zero no [ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr); até dezembro de 2026,
+> essa reescrita não havia começado.
 >
 > **Como esta página está organizada.** [Método](#método-como-foi-implementado) e
 > [Resultados](#resultados-como-o-notebook-relata) descrevem o que o `ResistoMap.ipynb` faz e o que as saídas
-> salvas nele mostram; onde a revisão posterior contradiz um resultado, eles só apontam o número do item.
-> Vários desses resultados estão errados. A maior parte disso foi constatada em uma revisão feita em dezembro
-> de 2026, que **não faz parte do notebook** e tem seção própria:
+> salvas nele mostram. Eles não corrigem nada, e vários desses resultados estão errados. A maior parte disso
+> foi constatada em uma revisão feita em dezembro de 2026, que **não faz parte do notebook** e tem seção
+> própria:
 > [Problemas conhecidos](#problemas-conhecidos-revisão-de-dezembro-de-2026).
 >
 > **Ferramentas.** A única ferramenta de busca de sequências que este projeto executa é o NCBI BLAST+
-> (`makeblastdb` e `blastn`). Nenhum identificador dedicado de genes de resistência foi usado: nem
-> AMRFinderPlus, nem ResFinder, nem RGI.
+> (`makeblastdb` e `blastn`). Nenhuma ferramenta dedicada à identificação de genes de resistência foi usada:
+> nem AMRFinderPlus, nem ResFinder, nem RGI.
 
 ---
 
@@ -53,13 +53,13 @@ todos do grupo de organismo *Salmonella enterica* e, nas palavras do notebook, d
 
 O projeto faz uma pergunta bem delimitada a esses dados públicos:
 
-> Entre os genomas montados de *S. enterica* depositados a partir do Brasil, quais determinantes de
+> Entre as montagens públicas de genomas de isolados brasileiros de *S. enterica*, quais determinantes de
 > resistência estão presentes, com que frequência, e isolados de fontes diferentes carregam números diferentes
 > deles?
 
 Tudo está em um único notebook Jupyter escrito para o Google Colab. Ele lê montagens de genomas e arquivos
-de referência que já estavam no Google Drive (não tem etapa de download nem registra como foram obtidos) e,
-em seguida:
+de referência que já estavam no Google Drive (não tem etapa de download; diz de quais bancos os dados vieram,
+mas não as datas, os filtros nem uma lista de acessos) e, em seguida:
 
 1. calcula métricas de montagem a partir de cada arquivo FASTA e aplica critérios de inclusão e de qualidade;
 2. padroniza o nome do táxon e a fonte de isolamento;
@@ -93,7 +93,7 @@ ResistoMap/
     │   ├── [ARO_*]-*.fasta                   # 8 downloads de genes individuais do CARD (6 acessos ARO)
     │   ├── Metadados CARD final/
     │   │   └── metadados_card_final.csv      # 13 linhas, 7 acessos ARO
-    │   └── Cruzamento de IDs extraídos/      # só um marcador; no Drive, guardava os arquivos do CARD que o BLAST lê
+    │   └── Cruzamento de IDs extraídos/      # só mantém a pasta; no Drive, guardava os arquivos do CARD usados no BLAST
     └── NCBI Salmonella Enterica/data_arquivos/
         ├── GCA_*_genomic.fna                 # 389 montagens: 362 das 716 da coorte e 27 reprovadas no QC
         ├── data_summary.tsv                  # tabela do NCBI Datasets, 4.561 montagens (nunca lida pelo notebook)
@@ -124,14 +124,15 @@ das 716 da coorte e 31 das 58 que reprovaram nos critérios de qualidade. Veja
 
 | Fonte | O que foi obtido | O que o notebook faz com isso |
 |---|---|---|
-| [NCBI Pathogen Detection](https://www.ncbi.nlm.nih.gov/pathogens/) | exportação do navegador de isolados: 4.783 registros, *S. enterica*, Brasil, 17 colunas | cruzada com as montagens pelo acesso. O código usa seis colunas: `Assembly`, `#Organism group`, `Location`, `Create date`, `Isolation source`, `BioSample`. As outras onze, entre elas `Serovar`, `Computed types` e `AMR genotypes`, são levadas para as tabelas de saída e nunca são usadas: o notebook só imprime o tipo de cada uma e quantos valores faltam |
+| [NCBI Pathogen Detection](https://www.ncbi.nlm.nih.gov/pathogens/) | exportação do Isolates Browser: 4.783 registros, *S. enterica*, Brasil, 17 colunas | cruzada com as montagens pelo acesso. O código usa seis colunas: `Assembly`, `#Organism group`, `Location`, `Create date`, `Isolation source`, `BioSample`. As outras onze, entre elas `Serovar`, `Computed types` e `AMR genotypes`, são levadas para as tabelas de saída e nunca são usadas: o notebook só imprime o tipo de cada uma e quantos valores faltam |
 | [NCBI Datasets](https://www.ncbi.nlm.nih.gov/datasets/) | 774 montagens de genomas (FASTA), baixadas fora do notebook | métricas de montagem, e a sequência contra a qual cada busca BLAST é feita. O notebook não tem etapa de download nem lista de acessos: processa os FASTA que estiverem na pasta |
 | [CARD](https://card.mcmaster.ca/) | `nucleotide_fasta_protein_homolog_model.fasta` e `aro_index.tsv` | 75 sequências usadas como consulta no BLAST, e a classe de droga de cada uma |
 
-O repositório só registra duas datas. Os oito arquivos de genes individuais do CARD, da primeira abordagem,
-trazem a data de 06/11/2026, e a submissão mais recente no `data_summary.tsv` é de 06/11/2026, de modo que
-essa tabela foi obtida nesse dia ou depois. Quando foram baixados a exportação de isolados, as 774 montagens
-e os arquivos do CARD que a análise usa não está registrado, e a versão do CARD também não.
+Dois elementos do repositório ajudam a datar o download dos dados. Os oito arquivos de genes individuais do
+CARD, da primeira abordagem, trazem a data de 06/11/2026, e a submissão mais recente no `data_summary.tsv` é
+de 06/11/2026, de modo que essa tabela foi obtida nesse dia ou depois. Quando foram baixados a exportação de
+isolados, as 774 montagens e os arquivos do CARD que a análise usa não está registrado, e a versão do CARD
+também não.
 
 A coluna `AMR genotypes` da exportação traz o genótipo de resistência que o NCBI publica para um isolado; ela
 está vazia em 240 dos 4.783 registros da exportação e em 41 dos 716 genomas da coorte. As notas de método do
@@ -171,10 +172,10 @@ célula usa o conteúdo dessa coluna. Ela só é usada na revisão descrita em
 
 **Coorte.** Para cada um dos 774 arquivos FASTA o notebook calcula número de contigs, tamanho total, maior
 contig, N50, conteúdo GC e número de bases `N`, e cruza o resultado com a exportação de isolados pelo acesso
-extraído do nome do arquivo. Todos os 774 têm correspondência. Critérios obrigatórios: `#Organism group` contém *Salmonella
-enterica*; `Location` contém *Brazil*; tamanho total entre 3,5 e 6,0 Mb; pelo menos um contig. Mantém-se uma
-montagem por BioSample (maior N50, depois menos contigs). Critérios de qualidade: N50 ≥ 50 kb; menos de 500
-contigs; menos de 1.000 `N`.
+extraído do nome do arquivo. Todos os 774 têm correspondência. Critérios obrigatórios: `#Organism group`
+contém *Salmonella enterica*; `Location` contém *Brazil*; tamanho total entre 3,5 e 6,0 Mb; pelo menos um
+contig. Mantém-se uma montagem por BioSample (maior N50, depois menos contigs). Critérios de qualidade: N50 ≥
+50 kb; menos de 500 contigs; menos de 1.000 `N`.
 
 774 arquivos → 774 passam nos critérios obrigatórios → 774 após a etapa por BioSample → **716** passam nos
 critérios de qualidade. Fonte de isolamento ausente é preenchida com `Desconhecido`, não excluída. `Year` são
@@ -201,12 +202,12 @@ tamanho do alinhamento dividido pelo tamanho da consulta é de pelo menos 90%. T
 não há seleção do melhor hit. Uma sequência de referência com pelo menos uma linha mantida em um genoma é
 registrada como presente nele.
 
-**Análises.** Prevalência por sequência de referência; uma prevalência por classe de droga do CARD, cuja
-busca falha e devolve uma única classe (item 7); teste de Kruskal–Wallis sobre o número de sequências por
-genoma entre as fontes padronizadas (grupos com mais de cinco genomas);
-similaridade de Jaccard entre as 33 sequências presentes em pelo menos 1% dos genomas, com um heatmap
-agrupado e uma rede dos pares com Jaccard ≥ 0,2; um rótulo de multirresistência (MDR) para genomas com três ou
-mais classes de droga, calculado duas vezes; PCA da matriz binária padronizada; um heatmap de prevalência por
+**Análises.** Prevalência por sequência de referência; uma prevalência por classe de droga do CARD, na qual o
+mapeamento de sequência para classe falha e tudo cai em uma única classe (item 7); teste de Kruskal–Wallis
+sobre o número de sequências por genoma entre as fontes padronizadas (grupos com mais de cinco genomas);
+similaridade de Jaccard entre as 33 sequências presentes em pelo menos 1% dos genomas, com um heatmap agrupado
+e uma rede dos pares com Jaccard ≥ 0,2; um rótulo de multirresistência (MDR) para genomas com três ou mais
+classes de droga, calculado duas vezes; PCA da matriz binária padronizada; um heatmap de prevalência por
 fonte; contagem média por estado e por ano; um dendrograma de Ward com 100 genomas amostrados ao acaso.
 
 ---
@@ -246,14 +247,14 @@ células de texto finais. A seção seguinte explica quais deles não significam
 
 **O que o notebook conclui** (nas células de texto finais):
 
-- que a análise de MDR computou zero isolados multirresistentes, o que o próprio texto atribui ao dicionário
-  de classes ter posto os genes dominantes em uma única categoria;
+- que a análise de MDR computou zero isolados multirresistentes, o que o próprio texto atribui ao fato de o
+  dicionário de classes ter colocado os genes dominantes em uma única categoria;
 - que foram encontradas diversas variantes de `blaTEM` (`TEM-1`, `TEM-103`, `TEM-135`) e que o agrupamento
   delas na rede de coocorrência sugere dispersão clonal de plasmídeos específicos, ou dispersão
   epidemiológica compartilhada na avicultura e na clínica veterinária brasileiras;
-- que Goiás teve a maior média de genes por genoma, seguido por Minas Gerais, o que o texto sugere dever-se à
-  produção de alimentos do estado, enquanto as limitações do mesmo notebook dizem que as diferenças entre
-  estados refletem sobretudo o esforço de sequenciamento;
+- que Goiás teve a maior média de genes por genoma, seguido por Minas Gerais, resultado que o texto sugere
+  estar ligado à produção de alimentos em Goiás, enquanto as limitações do mesmo notebook dizem que as
+  diferenças entre estados refletem sobretudo o esforço de sequenciamento;
 - que `golS`, `sdiA` e o sistema `mdsABC` são determinantes intrínsecos conservados no cromossomo;
 - que presença de gene não é resistência fenotípica.
 
@@ -272,8 +273,9 @@ outros sete gráficos que ele exibe e nunca salva.
 versionadas, feita em dezembro de 2026. Toda contagem que os arquivos versionados permitem é refeita por
 [`audit/check_readme_numbers.py`](audit/check_readme_numbers.py), que só precisa da biblioteca padrão do
 Python; a saída dele está em [`audit/output.txt`](audit/output.txt). As contagens sobre arquivos que não estão
-no repositório (a exportação de isolados, as 774 montagens) são citadas das saídas salvas no notebook, e as
-afirmações que o repositório não permite decidir estão marcadas como tal.
+no repositório (a exportação de isolados, as 774 montagens, o conjunto de 75 sequências de consulta) são
+citadas das saídas salvas no notebook ou são somas e diferenças de números impressos nelas, e as afirmações
+que o repositório não permite decidir estão marcadas como tal.
 
 Em resumo:
 
@@ -281,12 +283,12 @@ Em resumo:
   encontrados em 93,6% a 100% desta coorte.
 - Os 43 "genes distintos" são 19 padrões de detecção distintos: alelos de um mesmo gene são contados em
   separado.
-- Posto ao lado dos genótipos de resistência que o NCBI publica para as mesmas montagens, o rastreio detecta
-  cerca de um terço dos genes de resistência adquiridos, e a maioria dos nomes de alelo que ele relata não é
-  o alelo presente.
-- As duas taxas de MDR são artefatos do código; os dois estados no topo do ranking por estado têm dois e
-  três genomas, um deles atribuído ao estado errado; e o eixo de ano é o ano em que o registro foi criado,
-  não o ano de isolamento.
+- Em comparação com os genótipos de resistência que o NCBI publica para as mesmas montagens, o rastreio
+  detecta cerca de um terço dos genes de resistência adquiridos, e a maioria dos nomes de alelo que ele relata
+  não corresponde ao alelo presente.
+- As duas taxas de MDR são artefatos do código; os dois estados no topo do ranking, Goiás e Minas Gerais, têm
+  dois e três genomas, e um dos dois contados como Goiás é de Santa Catarina; e o eixo de ano é o ano em que o
+  registro foi criado, não o ano de isolamento.
 - A coorte é a parte mais antiga da coleção, não uma amostra dela.
 
 ### A. Visível no próprio código e nas tabelas do notebook
@@ -300,25 +302,26 @@ regulador `golS` (um sistema de efluxo), `MdtK` (um transportador) e `sdiA` (um 
 barras da figura acima. Os 44 genomas sem o bloco `mds`/`golS` são todos Typhi ou Paratyphi A na coluna
 `Serovar` da exportação. A discussão do notebook chega a chamar cinco deles de intrínsecos (`golS`, `sdiA` e
 o sistema `mdsABC`; não menciona os outros três), mas as contagens, a comparação entre grupos, a PCA e a
-classificação de MDR incluem os oito. Deixando os oito de lado, **336 dos 716 genomas não têm nenhum hit**.
+classificação de MDR incluem os oito. Deixando os oito de lado (daqui em diante, o "bloco cromossômico"),
+**336 dos 716 genomas não têm nenhum hit**.
 
 **2. Alelos de um mesmo gene são contados como genes separados.** A célula do BLAST mantém toda sequência de
 referência que passa nos limiares, então um genoma com um gene `blaTEM` é pontuado como se carregasse nove.
 Nove referências `TEM` batem exatamente nos mesmos 71 genomas; quatro referências `aadA` nos mesmos 91; quatro
 referências `CTX-M` nos mesmos 31; três referências `MCR-1` nos mesmos 10; outras cinco referências `CTX-M`
-nos mesmos 2. No total, as 43 sequências formam **19** padrões de detecção distintos (duas das junções não
-são de alelos, e sim de genes cromossômicos encontrados exatamente nos mesmos genomas: `sdiA` com o par
-`AAC(6')`, e `golS` com `mdsA`). Na figura, as quatro barras `aadA` e as seis barras `TEM` de mesmo
+nos mesmos 2. No total, as 43 sequências formam **19** padrões de detecção distintos (em dois deles, o que
+aparece junto não são alelos, e sim genes cromossômicos encontrados exatamente nos mesmos genomas: `sdiA` com
+o par `AAC(6')`, e `golS` com `mdsA`). Na figura, as quatro barras `aadA` e as seis barras `TEM` de mesmo
 comprimento são dois desses grupos. O notebook interpreta o agrupamento das variantes de `TEM` na rede de
-coocorrência como sugestão de dispersão clonal de plasmídeos específicos ou de dispersão epidemiológica
-compartilhada; o agrupamento é este artefato.
+coocorrência como indício de dispersão clonal de plasmídeos específicos ou de dispersão epidemiológica
+compartilhada; na verdade, o agrupamento resulta desse artefato.
 
 **3. Os 8.557 são linhas de alinhamento, não genes.** Correspondem a 7.216 pares genoma × referência
 distintos; o restante são linhas adicionais de um par já contado. O valor de "cobertura" é o tamanho do
 alinhamento sobre o tamanho da consulta, e por isso 116 linhas passam de 100%. A tabela não guarda o contig
 nem as coordenadas do hit, de modo que os hits não podem ser localizados nem distinguidos.
 
-### B. Ao lado dos genótipos que o NCBI publica (fora do notebook)
+### B. Comparação com os genótipos que o NCBI publica (fora do notebook)
 
 A exportação de isolados tem uma coluna, `AMR genotypes`, cujo conteúdo nenhuma célula do notebook usa (uma
 célula a lista entre as colunas e imprime quantos valores faltam). Ela traz o genótipo de resistência que o
@@ -329,8 +332,8 @@ AMRFinderPlus
 preenchida para 675 dos 716 genomas e é usada aqui, a posteriori, como referência externa. É uma segunda
 predição computacional, não um padrão-ouro.
 
-**4. A maioria dos nomes de alelo não é o alelo presente.** O que o NCBI relata para os genomas por trás de
-cada rótulo do BLAST:
+**4. A maioria dos nomes de alelo não corresponde ao alelo presente.** O que o NCBI relata para os genomas por
+trás de cada rótulo do BLAST:
 
 | Rótulo do BLAST nas tabelas do notebook | Genomas | O que o NCBI relata para os mesmos genomas |
 |---|---|---|
@@ -362,10 +365,10 @@ relata nada que o NCBI não relate.
 - O número muda pouco quando o agrupamento muda: 34,8% contando só as entradas do NCBI marcadas como
   `COMPLETE`; 33,8% mantendo separados `sul1`/`sul2`/`sul3`, `mcr-1`/`mcr-9` e `fosA3`/`fosA7`. Se o nome
   exato do alelo for exigido, cai para 15% (311 de 2.108), que é o item 4 visto pelo outro lado.
-- Ele se apoia em um único gene. 229 dos 705 são `fosA7`, descrito pela primeira vez como gene cromossômico do
-  sorovar Heidelberg ([Rehman *et al.*, 2017](https://doi.org/10.1128/AAC.00410-17)); aqui ele está nos 216
-  genomas que o sorotipo calculado pelo NCBI atribui a Heidelberg e em apenas outros 13. Sem ele, o rastreio
-  detecta 476 de 1.831 (26%).
+- Esse percentual depende muito de um único gene. 229 dos 705 são `fosA7`, descrito pela primeira vez como
+  gene cromossômico do sorovar Heidelberg ([Rehman *et al.*, 2017](https://doi.org/10.1128/AAC.00410-17));
+  aqui ele está nos 216 genomas que o sorotipo calculado pelo NCBI atribui a Heidelberg e em apenas outros 13.
+  Sem ele, o rastreio detecta 476 de 1.831 (26%).
 - O que mais escapa, em número de genomas: os genes `sul` 334, `tet(A)` 296, `dfrA1`, `dfrA12` e outros
   alelos de `dfrA` 82, `aph(3'')-Ib` 79, `aph(6)-Id` 78, `tet(B)` 62, `floR` 37, `aadA` 36 (`aadA2` em 31
   deles), `aph(3')-Ia` 36, `aac(3)-IVa` 33, `aph(4)-Ia` 33. O `blaCTX-M-8`, gene de β-lactamase de espectro
@@ -384,9 +387,10 @@ em que o gene circula.
 **6. Em pelo menos 44 genomas nos quais o rastreio só encontra o bloco cromossômico, o NCBI relata um gene
 adquirido.** Dos 336 genomas sem hit fora do bloco cromossômico, o NCBI também não relata gene adquirido em
 251 e relata pelo menos um em 44 (mais frequentes: `dfrA`, `sul`, `tet(A)`, `aadA` e `aph(3'')-Ib`). Nos
-outros 41 a coluna está vazia. Esses 41 são todos Typhi ou Paratyphi A na coluna `Serovar` e todos sem o
-bloco `mds`, a única coisa que o NCBI relata para genomas que, fora isso, são suscetíveis; a célula vazia,
-portanto, muito provavelmente significa que nada foi encontrado, mas o repositório não permite confirmar.
+outros 41 a coluna está vazia. Esses 41 são todos Typhi ou Paratyphi A na coluna `Serovar` e todos sem os
+genes `mds`. Em 208 dos 251 genomas, os genes `mds` são a única coisa que o NCBI relata (os outros 43 têm
+também uma mutação pontual); a célula vazia, portanto, muito provavelmente significa que nada foi encontrado,
+mas o repositório não permite confirmar.
 
 ### C. Estatísticas construídas sobre essas contagens
 
@@ -394,7 +398,7 @@ portanto, muito provavelmente significa que nada foi encontrado, mas o repositó
 matriz em um mapa indexado pelo cabeçalho FASTA completo, enquanto as colunas são identificadores de consulta
 do BLAST (o cabeçalho cortado no primeiro espaço). Nada casa, toda sequência cai em `Outros/Desconhecido`,
 todo genoma fica com uma classe e o MDR dá 0%. O `classificacao_mdr.csv` versionado é essa tabela, e o mesmo
-mapa quebrado produz o gráfico de barra única da prevalência por classe de droga. A célula seguinte reindexa
+mapa defeituoso produz o gráfico de barra única da prevalência por classe de droga. A célula seguinte reindexa
 o mapa pelo acesso ARO, o que funciona, e então conta toda classe de droga que o CARD lista para todo hit. A
 saída dela põe os 716 genomas na classe MDR, de modo que os 336 genomas que só têm o bloco cromossômico
 também passam do limiar de três classes, e o MDR dá 100%. As conclusões do notebook citam o 0% e não
@@ -406,28 +410,27 @@ predito, e exige corrigir antes os itens 1, 2 e 5.
 
 **8. A comparação entre fontes tem 60% de não classificados, sobre uma contagem 77% cromossômica.** 433 dos
 716 genomas estão em `Outros/Desconhecido`, mais do que as cinco categorias nomeadas somadas: 146 tinham a
-fonte de isolamento vazia, e 287 tinham um texto que a tabela de correspondência não contém (12 deles são
-marcadores como `not provided`; os textos reais mais frequentes são `slaughterhouse` 24, `flock environment
-broiler (Gallus gallus)` 20 e `stool` 19). A tabela tem 24 entradas, com correspondência exata e sensível a
-maiúsculas. Dezenove delas são os 19 textos de fonte mais frequentes da exportação completa de 4.783
-registros, como o notebook os lista; só 11 das 24 ocorrem na coorte. O teste de Kruskal–Wallis roda sobre os
-seis grupos, com a
-contagem bruta do item 1 e sem teste post-hoc. O título da célula também anuncia uma comparação por ano; só a
-fonte é testada.
+fonte de isolamento vazia, e 287 tinham um texto que a tabela de correspondência não contém (12 deles só
+indicam dado ausente, como `not provided`; os textos reais mais frequentes são `slaughterhouse` 24, `flock
+environment broiler (Gallus gallus)` 20 e `stool` 19). A tabela tem 24 entradas, com correspondência exata,
+que diferencia maiúsculas de minúsculas. Dezenove delas são os 19 textos de fonte mais frequentes da
+exportação completa de 4.783 registros, como o notebook os lista; só 11 das 24 ocorrem na coorte. O teste de
+Kruskal–Wallis roda sobre os seis grupos, com a contagem bruta do item 1 e sem teste post-hoc. O título da
+célula também anuncia uma comparação por ano; só a fonte é testada.
 
 ### D. Coorte e metadados
 
-**9. A coorte é a parte mais antiga da coleção, não uma amostra dela.** A exportação lista 4.563 registros
-com montagem e a tabela do Datasets lista 4.561, mas só 774 arquivos FASTA foram analisados. Os 743 que podem
-ser identificados a partir deste repositório (os 716 da coorte e 27 arquivos versionados que reprovaram nos
+**9. A coorte é a parte mais antiga da coleção, não uma amostra dela.** A exportação lista 4.563 registros com
+montagem e a tabela do Datasets lista 4.561, mas só 774 arquivos FASTA foram analisados. Os 743 que podem ser
+identificados a partir deste repositório (os 716 da coorte e 27 arquivos versionados que reprovaram nos
 critérios de qualidade) estão todos nas primeiras 775 linhas do `data_summary.tsv`, que está ordenado por
 acesso; os outros 31 não estão nomeados em lugar nenhum. Os acessos são emitidos mais ou menos em ordem de
-submissão: tirando duas montagens reversionadas, datadas de 2023, todas as 743 foram submetidas até 18 de
-maio de 2022, e as 3.786 montagens listadas depois da linha 775 foram todas submetidas nesse dia ou depois. A
-listagem que o próprio notebook faz da exportação mostra o que isso deixa de fora: 4.084 dos 4.783 registros
-(85%) foram criados de 2022 a 2026, contra 89 dos 716 da coorte, e as duas fontes de isolamento mais
-frequentes da exportação, `fresh water stream` (991 registros) e `dam water` (896), são 13 e 46 genomas da
-coorte. Como os 774 foram escolhidos não está registrado.
+submissão: tirando duas montagens que receberam nova versão em 2023, todas as montagens desse grupo de 743
+foram submetidas até 18 de maio de 2022, e as 3.786 montagens listadas depois da linha 775 foram todas
+submetidas nesse dia ou depois. A listagem que o próprio notebook faz da exportação mostra o que isso deixa de
+fora: 4.084 dos 4.783 registros (85%) foram criados de 2022 a 2026, contra 89 dos 716 da coorte, e as duas
+fontes de isolamento mais frequentes da exportação, `fresh water stream` (991 registros) e `dam water` (896),
+correspondem a 13 e 46 genomas da coorte. Como os 774 foram escolhidos não está registrado.
 
 **10. O ranking por estado se apoia em poucos genomas, alguns atribuídos ao estado errado.** 589 dos 716
 registros trazem apenas `Brazil` como local. Os outros 127 são texto livre, que o notebook converte em estado
@@ -440,8 +443,8 @@ apoia em dois genomas, um dos quais é o registro de Fraiburgo; Minas Gerais, em
 
 **11. "Ano" não é o ano de isolamento.** São os quatro primeiros caracteres do campo `Create date` da
 exportação, que o próprio rótulo do eixo da figura chama de *Ano de Registro*; a exportação não tem coluna de
-data de coleta. A figura temporal traça a contagem média por genoma contra esse ano, sob um título que diz
-"2015 - 2026", enquanto a coorte só tem registros de 2015 a 2023, com dois genomas no primeiro ano e dois no
+data de coleta. A figura temporal mostra a contagem média por genoma em função desse ano, com um título que
+traz "2015 - 2026", enquanto a coorte só tem registros de 2015 a 2023, com dois genomas no primeiro ano e dois no
 último.
 
 **12. Genótipo não é fenótipo.** Nenhum dado de teste de suscetibilidade é usado. A presença de um gene é uma
@@ -461,10 +464,10 @@ isso.
   essas células leem.
 - Os contadores de execução estão fora de ordem e várias células guardam saída sem contador, de modo que o
   notebook salvo não é o registro de uma execução do início ao fim.
-- Faltam as entradas listadas em [O que há neste repositório](#o-que-há-neste-repositório) e 354 das 716
-  montagens da coorte. A célula do BLAST pula, sem nenhuma mensagem, o genoma cujo arquivo está ausente, e a
-  etapa da matriz o registra como se não carregasse nada.
-- Não existe arquivo de ambiente. As versões só aparecem em saídas de células salvas (os logs de instalação
+- Faltam os arquivos de entrada listados em [O que há neste repositório](#o-que-há-neste-repositório) e 354
+  das 716 montagens da coorte. A célula do BLAST pula, sem nenhuma mensagem, o genoma cujo arquivo está
+  ausente, e a etapa da matriz o registra como se não carregasse nada.
+- Não existe arquivo de ambiente. As versões só aparecem em saídas salvas de células (os logs de instalação
   e uma impressão de versão): Python 3.13, Biopython 1.88, pandas 2.2.3, numpy 2.4.6 e BLAST+ 2.12.0. As de
   scipy, matplotlib, seaborn, networkx e scikit-learn não estão registradas, e a versão do CARD também não.
 - Os códigos de retorno de `makeblastdb` e `blastn` nunca são verificados, e um mesmo arquivo temporário de
@@ -486,7 +489,7 @@ python3 audit/check_readme_numbers.py
 **O notebook**, como está versionado, só pode ser executado no Drive do autor, e mesmo lá apenas célula a
 célula, pulando as sete células desativadas. Para refazer a análise seria preciso:
 
-1. `NCBI dataset isolates.csv`: a exportação do navegador de isolados do NCBI Pathogen Detection, *Salmonella
+1. `NCBI dataset isolates.csv`: a exportação do Isolates Browser do NCBI Pathogen Detection, *Salmonella
    enterica*, local Brasil.
 2. As 774 montagens em que o notebook foi executado, do NCBI Datasets. As 716 da coorte estão listadas na
    coluna `Arquivo` de `2_inclusão_exclusão/inclusão_exclusão.csv`; 362 delas estão em `Data/`. As 58 que
@@ -510,20 +513,20 @@ O notebook não registra o tempo de execução.
 ## O que a reescrita vai mudar
 
 Este repositório foi descontinuado. A análise será reescrita do zero no
-[ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr), como um pipeline reprodutível construído marco
-a marco. Em dezembro de 2026 esse trabalho ainda não começou. O desenho planejado para ele:
+[ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr), como um pipeline reprodutível construído por
+etapas. Até dezembro de 2026, esse trabalho não havia começado. O desenho planejado para ele:
 
-- **AMRFinderPlus como identificador**, com o Reference Gene Catalog e a opção `--organism Salmonella`, para
-  que a nomenclatura de alelos, as mutações pontuais e o tratamento dos genes intrínsecos venham de uma fonte
-  curada, e não de um limiar de identidade do BLAST. É o método que o README original anunciava e que este
-  repositório nunca implementou. O rastreio por BLAST será mantido como um segundo método, independente, e a
-  concordância entre os dois relatada como resultado.
+- **AMRFinderPlus como ferramenta de identificação dos genes**, com o Reference Gene Catalog e a opção
+  `--organism Salmonella`, para que a nomenclatura de alelos, as mutações pontuais e o tratamento dos genes
+  intrínsecos venham de uma fonte curada, e não de um limiar de identidade do BLAST. É o método que o README
+  original anunciava e que este repositório nunca implementou. O rastreio por BLAST será mantido como um
+  segundo método, independente, e a concordância entre os dois será relatada como um resultado por si só.
 - **Nextflow + contêineres**, com cada ferramenta e cada versão de banco fixadas e registradas no manifesto
   da execução.
 - **Uma coorte declarada**: data da exportação, filtros e lista de acessos versionados no repositório, dados
   baixados pelo pipeline em vez de versionados.
 - **Testes e integração contínua**, com uma coorte de teste pequena que roda em minutos.
-- **Decisões de análise nomeadas**: só determinantes adquiridos nas contagens, uma chamada por locus, uma
+- **Decisões de análise declaradas**: só determinantes adquiridos nas contagens, uma chamada por locus, uma
   definição explícita e rotulada de MDR predito, data de coleta em vez de data de criação, e local normalizado
   ou descartado.
 

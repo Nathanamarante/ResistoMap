@@ -31,6 +31,8 @@ genomes  best identity (min-max; genomes at 100%)   reference sequences sharing 
       1  100.00-100.00;   1 at 100%            MCR-9.1
       1   99.58- 99.58;   0 at 100%            dfrA15b
 
+best identity of the TEM-1 reference alone   99.88, 0 genomes at 100%
+
 ==============================================================================
 2. THE CHROMOSOMAL BLOCK (README issue 1)
 ==============================================================================
@@ -151,6 +153,7 @@ aadA and TEM in detail:
 
 Genomes with no BLAST hit outside the chromosomal block: 336
    NCBI reports no acquired gene either      251
+      with nothing but the mds genes in the column: 208; with a point mutation too: 43
    NCBI reports at least one                 44
       dfra 18, sul 17, tet(a) 16, aada 15, aph(3'')-ib 15, aph(6)-id 14, tet(b) 9, aac(3)-iva 5
    the column is empty                       41
@@ -172,13 +175,16 @@ Misses inside the gene groups that do have a BLAST hit somewhere:
    cmy      2 genomes: blaCMY (partial) 2
 
 ==============================================================================
-5. THE NOTEBOOK'S OWN LOOKUP TABLES, APPLIED AGAIN (README issues 8, 10 and 13)
+5. THE NOTEBOOK'S OWN LOOKUP TABLES, APPLIED AGAIN (README issues 7 to 10 and 13)
 ==============================================================================
 notebook cells                               84, 33 of them code
 code cells with an unclosed ''' string         7 (cell index 13, 14, 15, 16, 17, 22, 23, counted from 0)
 
+first MDR table, genomes by (label, number of classes): (Não-MDR, 1) 716
+
 isolation-source table                       24 entries onto 6 categories; exact lookup reproduces the committed column in 716 of 716 rows
    entries that occur in the cohort          11
+   the notebook's saved output lists the 19 most frequent named sources of the export; 19 of them are in the table
    unclassified strings that are placeholders: 12 genomes (not provided 6, not known 5, not collected 1)
    `fresh water stream` in the cohort: 13 genomes
    `dam water` in the cohort: 46 genomes

@@ -1,6 +1,7 @@
 # ResistoMap
 
-**A BLASTn screen for antimicrobial resistance genes in 716 public *Salmonella enterica* genome assemblies from Brazil.**
+**A BLASTn screen for antimicrobial resistance genes in 716 public *Salmonella enterica* genome assemblies
+from Brazil.**
 
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Google%20Colab-F37626?logo=jupyter&logoColor=white)
@@ -16,9 +17,9 @@
 >
 > **How this page is organised.** [Method](#method-as-implemented) and
 > [Results](#results-as-the-notebook-reports-them) describe what `ResistoMap.ipynb` does and what its saved
-> outputs show; where the later review contradicts a result, they only point to the issue number. Several of
-> those results are wrong. Most of that was found in a review made in December 2026, which is **not part of
-> the notebook** and has its own section: [Known issues](#known-issues-december-2026-review).
+> outputs show. They do not correct it, and several of those results are wrong. Most of that was found in a
+> review made in December 2026, which is **not part of the notebook** and has its own section:
+> [Known issues](#known-issues-december-2026-review).
 >
 > **Tools.** The only sequence-search tool this project runs is NCBI BLAST+ (`makeblastdb` and `blastn`).
 > No dedicated resistance-gene caller was used: not AMRFinderPlus, not ResFinder, not RGI.
@@ -51,12 +52,12 @@ and, in the notebook's words, from Brazil.
 
 The project asks a narrow question of that public data:
 
-> Among assembled *S. enterica* genomes deposited from Brazil, which resistance determinants are present, how
-> often, and do isolates from different sources carry different numbers of them?
+> Among publicly available genome assemblies of *S. enterica* isolates from Brazil, which resistance
+> determinants are present, how often, and do isolates from different sources carry different numbers of them?
 
 Everything is in one Jupyter notebook written for Google Colab. It reads genome assemblies and reference
-files that were already on Google Drive (it has no download step and does not record how they were
-obtained), and then:
+files that were already on Google Drive (it has no download step; it names the source databases, but not the
+dates, the filters or an accession list), and then:
 
 1. computes assembly metrics from each FASTA file and applies inclusion and quality criteria;
 2. standardises the taxon name and the isolation source;
@@ -125,10 +126,10 @@ disabled (`referencia_card_salmonella.csv`, `referencia_card_completa.csv`), and
 | [NCBI Datasets](https://www.ncbi.nlm.nih.gov/datasets/) | 774 genome assemblies (FASTA), downloaded outside the notebook | assembly metrics, and the sequence each BLAST search is run against. The notebook has no download step and no accession list: it processes whatever FASTA files are in the folder |
 | [CARD](https://card.mcmaster.ca/) | `nucleotide_fasta_protein_homolog_model.fasta` and `aro_index.tsv` | 75 sequences used as BLAST queries, and the drug class of each |
 
-The repository records two dates only. The eight single-gene CARD files of the first approach are stamped
-2026-11-06, and the newest submission in `data_summary.tsv` is of 2026-11-06, so that table was fetched on or
-after that day. When the isolate export, the 774 assemblies and the CARD files the analysis uses were
-downloaded is not recorded, and neither is the CARD version.
+Two things in the repository bear on when the data were downloaded. The eight single-gene CARD files of the
+first approach are stamped 2026-11-06, and the newest submission in `data_summary.tsv` is of 2026-11-06, so
+that table was fetched on or after that day. When the isolate export, the 774 assemblies and the CARD files
+the analysis uses were downloaded is not recorded, and neither is the CARD version.
 
 The export column `AMR genotypes` holds the resistance genotype that NCBI publishes for an isolate; it is
 empty for 240 of the 4,783 export records and for 41 of the 716 genomes of the cohort. The notebook's own
@@ -248,7 +249,7 @@ from its closing text cells. The next section explains which of them do not mean
   co-occurrence network suggests clonal spread of specific plasmids, or shared epidemiological spread in
   Brazilian poultry farming and veterinary practice;
 - that Goiás had the highest mean number of genes per genome, followed by Minas Gerais, which it suggests may
-  come from the state's food production, while its limitations text says that differences between states
+  come from food production in Goiás, while its limitations text says that differences between states
   mostly reflect sequencing effort;
 - that `golS`, `sdiA` and the `mdsABC` system are intrinsic determinants conserved in the chromosome;
 - that gene presence is not phenotypic resistance.
@@ -268,8 +269,9 @@ never saves.
 committed tables, made in December 2026. Every count that the committed files allow is recomputed by
 [`audit/check_readme_numbers.py`](audit/check_readme_numbers.py), which needs only the Python standard
 library; its output is saved in [`audit/output.txt`](audit/output.txt). Counts about files that are not in
-the repository (the isolate export, the 774 assemblies) are quoted from the notebook's saved outputs, and
-statements the repository cannot settle are marked as such.
+the repository (the isolate export, the 774 assemblies, the 75-sequence query set) are quoted from the
+notebook's saved outputs or are sums and differences of numbers printed there, and statements the repository
+cannot settle are marked as such.
 
 In short:
 
@@ -278,9 +280,9 @@ In short:
 - The 43 "distinct genes" are 19 distinct detection patterns: alleles of one gene are counted separately.
 - Set against the resistance genotypes NCBI publishes for the same assemblies, the screen detects about one
   third of the acquired resistance genes, and most of the allele names it reports are not the allele present.
-- Both MDR figures are artefacts of the code; the two states at the top of the state ranking have two and
-  three genomes, one of them assigned to the wrong state; and the year axis is the year the record was
-  created, not the year of isolation.
+- Both MDR figures are artefacts of the code; the two states at the top of the state ranking, Goiás and Minas
+  Gerais, have two and three genomes, and one of the two counted as Goiás is from Santa Catarina; and the year
+  axis is the year the record was created, not the year of isolation.
 - The cohort is the oldest part of the collection, not a sample of it.
 
 ### A. Visible in the notebook's own code and tables
@@ -293,8 +295,8 @@ regulator). They are found in 93.6% to 100% of the cohort and supply **7.7 of th
 genome (77%)**. They are the first eight bars of the figure above. The 44 genomes without the `mds`/`golS`
 block are all Typhi or Paratyphi A in the export's `Serovar` column. The notebook's discussion does call five
 of them intrinsic (`golS`, `sdiA` and the `mdsABC` system; it does not mention the other three), but its
-counts, the group comparison, the PCA and the MDR classification include all eight. With the eight set aside,
-**336 of the 716 genomes have no hit at all**.
+counts, the group comparison, the PCA and the MDR classification include all eight. With the eight set aside
+("the chromosomal block" from here on), **336 of the 716 genomes have no hit at all**.
 
 **2. Alleles of one gene are counted as separate genes.** The BLAST cell keeps every reference sequence that
 passes the thresholds, so a genome with one `blaTEM` gene is scored as carrying nine. Nine `TEM` references
@@ -375,8 +377,9 @@ one the reference sequence came from, not a list of the species in which the gen
 acquired gene.** Of the 336 genomes with no hit outside the chromosomal block, NCBI also reports no acquired
 gene in 251 and reports at least one in 44 (most often `dfrA`, `sul`, `tet(A)`, `aadA` and `aph(3'')-Ib`). For
 the other 41 the column is empty. Those 41 are all Typhi or Paratyphi A in the `Serovar` column and all lack
-the `mds` block, the one thing NCBI reports for otherwise susceptible genomes, so an empty cell most likely
-means that nothing was found; the repository cannot confirm it.
+the `mds` genes. In 208 of the 251 genomes the `mds` genes are the only thing NCBI reports (the other 43 also
+have a point mutation), so an empty cell most likely means that nothing was found; the repository cannot
+confirm it.
 
 ### C. Statistics built on those counts
 
@@ -429,7 +432,7 @@ record; Minas Gerais, in second place, has three.
 **11. "Year" is not the year of isolation.** It is the first four characters of the export's `Create date`
 field, which the figure's own axis label calls the year of registration (*Ano de Registro*); the export has no
 collection-date column. The temporal figure plots the mean count per genome against that year under a title
-that reads "2015 - 2026", while the cohort has records from 2015 to 2023 only, with two genomes in each of the
+that gives "2015 - 2026", while the cohort has records from 2015 to 2023 only, with two genomes in each of the
 first and last years.
 
 **12. Genotype is not phenotype.** No susceptibility data is used anywhere. The presence of a gene is a
