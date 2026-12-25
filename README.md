@@ -1,6 +1,6 @@
 # ResistoMap
 
-**Screening antimicrobial resistance genes in 716 publicly available *Salmonella enterica* genomes from Brazil.**
+**A BLASTn screen for antimicrobial resistance genes in 716 public *Salmonella enterica* genome assemblies from Brazil.**
 
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Google%20Colab-F37626?logo=jupyter&logoColor=white)
@@ -10,10 +10,18 @@
 🇧🇷 [Leia em português](README.pt.md)
 
 > **Read this first.** This project is **discontinued** and this repository will not be updated. It is the
-> **coursework version**, kept public as a record of where the work started. It runs end to end on the author's
-> Google Drive and the numbers below are the numbers it produced — but several of them are wrong, and the
-> section [Known issues](#known-issues) says exactly which ones, why, and how far off they are. The analysis
-> will be rewritten from scratch in [ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr); as of December 2026 that rewrite has not started.
+> **coursework version**, kept public as a record of where the work started. The analysis will be rewritten
+> from scratch in [ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr); as of December 2026 that
+> rewrite has not started.
+>
+> **How this page is organised.** [Method](#method-as-implemented) and
+> [Results](#results-as-the-notebook-reports-them) describe only what `ResistoMap.ipynb` does and what its
+> saved outputs show. Several of those results are wrong. That was found afterwards, in a review made in
+> December 2026, which is **not part of the notebook** and has its own section:
+> [Known issues](#known-issues-review-after-the-course).
+>
+> **Tools.** The only sequence-search tool this project runs is NCBI BLAST+ (`makeblastdb` and `blastn`).
+> No dedicated resistance-gene caller was used: not AMRFinderPlus, not ResFinder, not RGI.
 
 ---
 
@@ -23,8 +31,8 @@
 - [What is in this repository](#what-is-in-this-repository)
 - [Data](#data)
 - [Method, as implemented](#method-as-implemented)
-- [Results, as produced](#results-as-produced)
-- [Known issues](#known-issues)
+- [Results, as the notebook reports them](#results-as-the-notebook-reports-them)
+- [Known issues (review after the course)](#known-issues-review-after-the-course)
 - [Reproducing it](#reproducing-it)
 - [What the rewrite will change](#what-the-rewrite-will-change)
 - [Course, authorship and credits](#course-authorship-and-credits)
@@ -35,27 +43,34 @@
 
 ## What this project does
 
-Antimicrobial resistance (AMR) is a public health problem that is now routinely tracked through genome
-surveillance: public databases hold tens of thousands of assembled bacterial genomes with their metadata, and
-the resistance genes they carry can be read directly from the sequence. *Salmonella enterica* is one of the
-leading causes of foodborne disease worldwide, and Brazil contributes a substantial number of isolates from
-poultry, meat, water and clinical sources.
+Antimicrobial resistance (AMR) is routinely tracked through genome surveillance: public databases hold large
+numbers of assembled bacterial genomes with their metadata, and the resistance genes they carry can be read
+from the sequence. *Salmonella enterica* is one of the leading causes of foodborne disease worldwide. When the
+data for this project were retrieved, NCBI Pathogen Detection listed 4,783 *S. enterica* isolates from Brazil.
 
-This project asks a narrow question of that public data:
+The project asks a narrow question of that public data:
 
 > Among assembled *S. enterica* genomes deposited from Brazil, which resistance determinants are present, how
 > often, and do isolates from different sources carry different numbers of them?
 
-It does so in a single Jupyter notebook that downloads nothing at run time: it reads a fixed cohort of
-assemblies, computes assembly quality metrics, applies inclusion criteria, screens each genome by local
-BLASTn against a subset of the CARD reference sequences, builds a genome × gene presence/absence matrix and
-runs descriptive statistics, a non-parametric group comparison, a Jaccard co-occurrence clustering, a
-co-occurrence network and a PCA.
+Everything is in one Jupyter notebook written for Google Colab. It reads genome assemblies and reference
+tables that had been downloaded by hand to Google Drive, and then:
 
-It was written as a final project for a graduate-level course and is deliberately kept at that scope. It is
-**not** a validated AMR genotyping tool — for that, use
-[AMRFinderPlus](https://github.com/ncbi/amr), [ResFinder](https://cge.food.dtu.dk/services/ResFinder/) or
-[RGI](https://github.com/arpcard/rgi).
+1. computes assembly metrics from each FASTA file and applies inclusion and quality criteria;
+2. standardises the taxon name and the isolation source;
+3. screens every genome with a local BLASTn search, using 75 CARD reference sequences as queries;
+4. builds a genome × reference-sequence presence/absence matrix;
+5. runs descriptive statistics, a Kruskal–Wallis comparison between isolation sources, a Jaccard
+   co-occurrence analysis, a multidrug-resistance classification, a PCA and a set of plots.
+
+It was written as the final project of a graduate course and is kept at that scope. It is **not** a validated
+AMR genotyping method. Dedicated tools exist for that
+([AMRFinderPlus](https://github.com/ncbi/amr), [ResFinder](https://cge.food.dtu.dk/services/ResFinder/),
+[RGI](https://github.com/arpcard/rgi)); none of them was used here.
+
+The first README of this repository announced two things that were never implemented: detection with
+AMRFinderPlus as the main method, and a comparison between *S. enterica* and *S. bongori*. The notebook
+contains neither.
 
 ---
 
@@ -63,240 +78,387 @@ It was written as a final project for a graduate-level course and is deliberatel
 
 ```
 ResistoMap/
-├── ResistoMap.ipynb                  # the whole project: 84 cells, Portuguese, written for Google Colab
+├── ResistoMap.ipynb                  # the whole project: 84 cells (33 code), Portuguese, written for Colab
 ├── README.md / README.pt.md          # this file
+├── audit/
+│   ├── check_readme_numbers.py       # review script, written after the course (standard library only)
+│   └── output.txt                    # what that script prints
 └── Data/ResistoMap/
-    ├── CARD Dataset (Referência)/
-    │   ├── [ARO_*]-*.fasta                   # 8 single-gene CARD downloads (6 ARO entries)
+    ├── CARD Dataset (Referência)/    # leftovers of a first approach; read only by disabled cells
+    │   ├── [ARO_*]-*.fasta                   # 8 single-gene CARD downloads (6 ARO accessions)
     │   └── Metadados CARD final/
-    │       └── metadados_card_final.csv      # 13 ARO entries: gene family, drug class, mechanism
+    │       └── metadados_card_final.csv      # 13 rows, 7 ARO accessions
     └── NCBI Salmonella Enterica/data_arquivos/
-        ├── GCA_*_genomic.fna                 # 389 of the 774 downloaded assemblies
-        ├── data_summary.tsv                  # NCBI Datasets assembly report (4,561 rows)
-        ├── 2_inclusão_exclusão/              # 716 genomes that passed the inclusion criteria, with metadata
-        ├── 3_padronizacao/                   # taxon names standardised
-        ├── 5_remoção_duplicatas/             # cohort after duplicate removal (no duplicates were found)
-        ├── 6_genes_resistencia/              # 8,557 BLASTn hits that passed the identity/coverage filters
+        ├── GCA_*_genomic.fna                 # 389 assemblies: 362 of the 716 in the cohort, 27 QC rejects
+        ├── data_summary.tsv                  # NCBI Datasets summary table, 4,561 assemblies (never read)
+        ├── 2_inclusão_exclusão/              # the 716 genomes that passed the criteria, with metadata
+        ├── 3_padronizacao/                   # same table after taxon-name standardisation
+        ├── 5_remoção_duplicatas/             # same table after source standardisation and duplicate check
+        ├── 6_genes_resistencia/              # the 8,557 BLASTn rows that passed the filters
         ├── 8_analises_estatisticas/          # Jaccard co-occurrence matrix (33 × 33)
-        ├── 9_analises_avancadas/             # MDR classification table
-        └── 10_visualizacao_resultados/       # 4 output figures
+        ├── 9_analises_avancadas/             # first MDR table (the one reporting 0% MDR)
+        └── 10_visualizacao_resultados/       # 4 of the 6 figures the notebook saves
 ```
 
-Intermediate tables that the notebook writes to Google Drive but that were never committed: the assembly QC
-metrics, the isolation-source standardisation, the presence/absence matrix, the gene prevalence table, the PCA
-coordinates. The two inputs the pipeline cannot run without — the NCBI Pathogen Detection isolate export and
-the full CARD `nucleotide_fasta_protein_homolog_model.fasta` / `aro_index.tsv` — are **not** in the repository
-either. See [Reproducing it](#reproducing-it).
+**Written by the notebook to Google Drive and never committed:** the assembly metrics of all 774 files
+(`métricas_fundamentais.csv`), the source standardisation table, the 75-sequence BLAST query set
+(`card_salmonella_genes.fasta`), the presence/absence matrix, the prevalence tables by sequence and by drug
+class, the second MDR table (`classificacao_mdr_corrigida.csv`), the PCA coordinates, and two figures (the
+heatmap by source and the co-occurrence network).
+
+**Read by the notebook and not in the repository:** the isolate export (`NCBI dataset isolates.csv`), CARD's
+`nucleotide_fasta_protein_homolog_model.fasta`, the two tables derived from CARD by a cell that is now
+disabled (`referencia_card_salmonella.csv`, `referencia_card_completa.csv`), and 354 of the 716 cohort
+assemblies. See [Reproducing it](#reproducing-it).
 
 ---
 
 ## Data
 
-| Source | What was taken | Where it is used |
+| Source | What was taken | What the notebook does with it |
 |---|---|---|
-| [NCBI Pathogen Detection](https://www.ncbi.nlm.nih.gov/pathogens/) | isolate browser export, 4,783 Brazilian *S. enterica* records: BioSample, assembly accession, serovar, location, isolation source, creation date, and NCBI's own AMR genotype calls | cohort definition and all metadata |
-| [NCBI Datasets](https://www.ncbi.nlm.nih.gov/datasets/) | 774 genome assemblies (FASTA) for those records | assembly QC and BLAST target |
-| [CARD](https://card.mcmaster.ca/) | `aro_index.tsv` + the protein homolog model nucleotide FASTA; filtered down to the 75 sequences annotated for *Salmonella* | BLAST query set and gene annotation |
+| [NCBI Pathogen Detection](https://www.ncbi.nlm.nih.gov/pathogens/) | isolate browser export: 4,783 records, *S. enterica*, Brazil, 17 columns | joined to the assemblies by accession. The code uses six columns: `Assembly`, `#Organism group`, `Location`, `Create date`, `Isolation source`, `BioSample`. The other eleven, among them `Serovar`, `Computed types` and `AMR genotypes`, are carried into the output tables and never read |
+| [NCBI Datasets](https://www.ncbi.nlm.nih.gov/datasets/) | 774 genome assemblies (FASTA), downloaded by hand | assembly metrics, and the sequence each BLAST search is run against. The notebook has no download step and no accession list: it processes whatever FASTA files are in the folder |
+| [CARD](https://card.mcmaster.ca/) | `nucleotide_fasta_protein_homolog_model.fasta` and `aro_index.tsv` | 75 sequences used as BLAST queries, and the drug class of each |
 
-The cohort was frozen in November 2026. Neither the database versions nor the export date are recorded
-anywhere in the code — one of the issues listed below.
+The data were retrieved in early November 2026: the assembly table ends at submissions of 2026-11-06 and the
+CARD downloads carry the same date. The export date and the CARD version are not recorded anywhere.
 
-**Why only *S. enterica*, and only Brazil.** The repository description previously announced a comparison
-between *S. enterica* and *S. bongori*; that comparison was never implemented. The implemented cohort is
-Brazilian *S. enterica* only. *S. bongori* has two orders of magnitude fewer public genomes, and a fair
-comparison would have needed a sampling design the course project did not have time for.
+The export column `AMR genotypes` holds the resistance genotype that NCBI publishes for each isolate. The
+notebook's own method notes mention that the NCBI data come "with AMR genes already annotated in many cases",
+but no cell uses that column. It is used only in the review described under
+[Known issues](#known-issues-review-after-the-course).
 
 ---
 
 ## Method, as implemented
 
 ```
-NCBI isolate export (4,783 records)         CARD (protein homolog model)
-            │                                          │
-            │  774 assemblies downloaded               │  filter to sequences annotated
-            ▼                                          ▼  for Salmonella → 75 sequences
-   assembly QC from FASTA                              │
-   (contigs, total length, N50, GC, Ns)                │
-            │                                          │
-            ▼                                          │
-   inclusion criteria ──► 716 genomes ──────────► BLASTn, per genome
-            │                                     ≥95% identity, ≥90% query coverage
-            │                                          │
-            │                                          ▼
-            │                                  8,557 passing hits
-            │                                          │
-            └──────────────┬───────────────────────────┘
-                           ▼
-          presence/absence matrix 716 × 43
-                           │
-   ┌───────────────┬───────┴────────┬──────────────────┐
-   ▼               ▼                ▼                  ▼
- prevalence   Kruskal–Wallis    Jaccard            PCA on the
- per gene     by isolation      co-occurrence      binary matrix
-              source            + clustering
+ isolate export (4,783 records)      774 assembly FASTA files         CARD protein homolog model
+ six of its 17 columns are used      (already on Drive)               nucleotide FASTA
+              │                              │                                 │
+              │                 metrics computed from each FASTA      keep the records whose ARO accession
+              │                 (contigs, length, N50, GC, Ns)        is in the "Salmonella" reference table
+              │                              │                                 │
+              └────── join on accession ─────┤                         75 query sequences
+                                             ▼                                 │
+                      inclusion and quality criteria: 716 genomes              │
+                                             │                                 │
+                      taxon and isolation-source standardisation               │
+                                             │                                 │
+                                             ▼                                 ▼
+                    per genome: makeblastdb, then blastn with default options (75 queries vs genome)
+                    keep rows with identity ≥ 95% and alignment length / query length ≥ 90%
+                                             │
+                                       8,557 rows kept
+                                             ▼
+                    presence/absence matrix: 716 genomes × 43 reference sequences
+                                             │
+      ┌──────────────┬────────────────┬──────┴─────────┬──────────────┬─────────────────┐
+  prevalence    Kruskal–Wallis    Jaccard          MDR, three      PCA, two       plots by state
+  per sequence  by source         co-occurrence    or more classes components     and by year
 ```
 
-**Inclusion criteria (all required).** Organism group contains *Salmonella enterica*; location contains
-Brazil; total assembly length between 3.5 and 6.0 Mb; at least one contig. **Quality criteria (all required
-as well).** N50 ≥ 50 kb; fewer than 500 contigs; fewer than 1,000 ambiguous bases. Duplicates were to be
-resolved per BioSample, keeping the assembly with the best N50 and contig count — in this cohort no duplicate
-was found.
+**Cohort.** For each of the 774 FASTA files the notebook computes the number of contigs, total length,
+largest contig, N50, GC content and number of `N` bases, and joins the result to the isolate export on the
+accession parsed from the file name. All 774 match. Mandatory criteria: `#Organism group` contains
+*Salmonella enterica*; `Location` contains *Brazil*; total length between 3.5 and 6.0 Mb; at least one contig.
+One assembly is kept per BioSample (highest N50, then fewest contigs). Quality criteria: N50 ≥ 50 kb; fewer
+than 500 contigs; fewer than 1,000 `N`.
 
-774 assemblies → 774 passed the mandatory criteria → 716 passed the quality criteria. That is the cohort used
-everywhere below.
+774 files → 774 pass the mandatory criteria → 774 after the per-BioSample step → **716** pass the quality
+criteria. A missing isolation source is filled with `Desconhecido` rather than excluded. `Year` is the first
+four characters of `Create date`.
 
-**Screening.** For each of the 716 genomes, a BLAST nucleotide database is built from the assembly and the 75
-CARD sequences are queried against it; hits are kept at ≥95% identity and ≥90% query coverage. A hit is
-recorded as presence of that reference sequence in that genome. Multiple hits of the same sequence in one
-genome collapse to 1.
+**Standardisation.** The taxon name goes through a five-entry table (every record already reads *Salmonella
+enterica*, so nothing changes). The isolation source is mapped by exact match through a 24-entry lookup table
+onto six named categories, five of which occur in this cohort; anything not in the table becomes
+`Outros/Desconhecido`. A second duplicate check follows and removes nothing.
+
+**Query set.** A reference table built from CARD's `aro_index.tsv` flags a record as *Salmonella* when the
+source organism in CARD's FASTA header, or the ARO name, contains the word. The BLAST cell then keeps the
+sequences of the protein homolog model FASTA whose description contains one of those ARO accessions: 75
+sequences. Only the protein homolog model is used, so resistance by point mutation is outside the search.
+
+**Screening.** For each genome the notebook builds a nucleotide BLAST database from the assembly
+(`makeblastdb`) and searches the 75 sequences against it (`blastn`, no options other than the output
+format). The thresholds are applied afterwards in pandas: a row is kept when identity is at least 95% and
+alignment length divided by query length is at least 90%. Every row that passes is kept; there is no best-hit
+selection. A reference sequence with at least one kept row in a genome is recorded as present in that genome.
+
+**Analyses.** Prevalence per reference sequence and per CARD drug class; Kruskal–Wallis test on the number of
+sequences per genome across the standardised sources (groups with more than five genomes); Jaccard similarity
+between the 33 sequences present in at least 1% of genomes, with a clustered heatmap and a network of pairs at
+Jaccard ≥ 0.2; a multidrug-resistance (MDR) flag for genomes with three or more drug classes, computed twice;
+PCA of the standardised binary matrix; a heatmap of prevalence by source; mean count per state and per year;
+a Ward dendrogram of 100 randomly sampled genomes.
 
 ---
 
-## Results, as produced
+## Results, as the notebook reports them
+
+Everything in this section is the notebook's saved output, reported as printed. The next section explains
+which of these numbers do not mean what they appear to mean.
 
 | | |
 |---|---|
 | Genomes screened | 716 |
-| BLASTn hits passing the filters | 8,557 |
-| Distinct CARD reference sequences detected | 43 |
-| Reference sequences per genome | mean 10.1, median 9, range 4–24 |
-| Isolates with no non-intrinsic determinant detected | 338 of 716 |
+| BLASTn rows passing the filters (the notebook calls them "resistance genes identified") | 8,557 |
+| Reference sequences with at least one passing row ("distinct genes") | 43 of 75 |
+| Reference sequences per genome | mean 10.08, median 9, range 4–24 |
+| Kruskal–Wallis across the six sources | H = 115.93, p = 2.28 × 10⁻²³ |
+| MDR, first classification | 0.00% |
+| MDR, second ("corrected") classification | 100.00% |
+| PCA | PC1 24.73%, PC2 16.20% of the variance |
+
+**Most prevalent reference sequences** (the notebook prints the top 15): `AAC(6')-Iaa`, `AAC(6')-Iy` and
+`sdiA` 100%; `MdtK` 99.2%; `mdsA` and `golS` 93.9%; `mdsB` and `mdsC` 93.6%; `FosA7` 32.0%; `CMY-23` 26.1%;
+`aadA21`, `aadA22`, `aadA23` and `aadA24` 12.7% each; `TEM-103` 9.9%.
 
 ![Top 20 most prevalent reference sequences](Data/ResistoMap/NCBI%20Salmonella%20Enterica/data_arquivos/10_visualizacao_resultados/prevalencia_barras_genes.png)
 
-The figure is also the clearest illustration of what is wrong with the analysis. The eight bars at the top —
-`AAC(6')-Iaa`, `AAC(6')-Iy`, `sdiA`, `MdtK`, `mdsA`, `golS`, `mdsB`, `mdsC` — are **intrinsic chromosomal**
-genes of *S. enterica*: an efflux system and its regulators. Finding them in ~100% of *Salmonella* genomes is
-the expected result, not a finding, and they account for 8 of the mean 10.1 "resistance genes per genome". The
-four `aadA2x` bars of identical height are **one** locus matched by four alleles, and so are the six visible
-`TEM-*` bars (there are nine in the data, all hitting the same 71 genomes).
+**Sequences per genome by standardised isolation source:**
 
-Below the intrinsic block, the acquired determinants the screen did detect, by number of genomes:
-`FosA7` 229 (32.0%), `CMY-23` 187 (26.1%), the `aadA` group 91 (12.7%), the `TEM` group 71 (9.9%), `QnrB5` 52
-(7.3%), the `CTX-M` group 31 (4.3%), and in single digits `dfrA8` (12), the `MCR-1` group (10) and
-`AAC(6')-Ib` (7).
+| Source category | Genomes | Mean | Median |
+|---|---|---|---|
+| Alimento (Carne/Processados): meat and processed products | 55 | 12.35 | 10 |
+| Alimento (Geral): food, general | 15 | 10.40 | 10 |
+| Ambiental (Água): water | 60 | 8.22 | 8 |
+| Animal (Avícola): poultry | 41 | 10.15 | 8 |
+| Clínico (Humano/Animal): clinical | 112 | 8.08 | 8 |
+| Outros/Desconhecido: other or unknown | 433 | 10.55 | 10 |
 
-**Group comparison.** Counting reference sequences per genome across the six standardised isolation-source
-categories, a Kruskal–Wallis test rejects equality of distributions (H = 115.9, p = 2.3 × 10⁻²³, n = 716).
-Food (meat and processed products) had the highest mean count (12.3, n = 55) and clinical isolates the lowest
-(8.1, n = 112). Two things limit what this can mean: the count is dominated by intrinsic genes, so it compares
-genome content more than resistance, and 433 of the 716 genomes sit in the `Outros/Desconhecido` category
-(issue 8). It should be re-run on acquired determinants only, and on classified isolates only.
+**What the notebook concludes** (its closing text cells): that 0% of the isolates are multidrug-resistant;
+that several `blaTEM` variants were found (`TEM-1`, `TEM-103`, `TEM-135`) and that their clustering in the
+co-occurrence network suggests clonal spread of specific plasmids; that Goiás had the highest mean number of
+genes per genome, followed by Minas Gerais; that `golS`, `sdiA` and the `mdsABC` system are intrinsic
+determinants conserved in the chromosome; and that gene presence is not phenotypic resistance. The first three
+do not hold (issues 7, 2 and 10 below).
 
-**Multidrug resistance.** The notebook reports 0% MDR in one cell and 100% MDR in the next. Both are
-artefacts. See issue 5.
-
-Three further figures are committed — a dendrogram of 100 sampled genomes, a geographic distribution and a
-temporal trend. The last two rest on metadata too weak to support them (issues 6 and 7) and are kept only as a
-record of what was produced.
+Four of the six figures the notebook saves are committed: the top-20 bar chart above, the dendrogram, the mean
+count per state and the mean count per year. Seven more plots exist only as outputs embedded in the notebook.
 
 ---
 
-## Known issues
+## Known issues (review after the course)
 
-These were found by auditing the committed outputs against NCBI's own AMRFinderPlus calls, which travel in the
-same isolate export (column `AMR genotypes`, populated for 675 of the 716 genomes). Nothing here is
-hypothetical: each item is reproducible from the files in this repository.
+**Nothing in this section is in the notebook.** It is a review of the notebook's code and of the committed
+tables, made in December 2026, after the course had ended. Every count is recomputed by
+[`audit/check_readme_numbers.py`](audit/check_readme_numbers.py), which needs only the Python standard
+library; its output is saved in [`audit/output.txt`](audit/output.txt). Statements that depend on something
+the repository does not contain are marked as such.
 
-**1. Intrinsic genes are counted as resistance.** Eight of the mean 10.1 determinants per genome are
-chromosomal genes every *S. enterica* carries. Any statement about "AMR burden" built on the raw count is
-mostly a statement about the *Salmonella* core genome. Intrinsic and acquired determinants must be separated
-before any count is reported.
+In short:
 
-**2. Alleles of one gene are counted as separate genes.** The 43 "distinct genes" collapse to at most **19**
-distinct detection patterns. Nine `blaTEM` alleles match exactly the same 71 genomes; four `aadA` alleles the
-same 91; four `blaCTX-M` alleles the same 31; three `mcr-1` alleles the same 10; five more `blaCTX-M` alleles
-the same 2. Deduplication to one call per locus is required.
+- Three quarters of what the notebook counts as resistance genes are chromosomal genes that nearly every
+  *S. enterica* carries.
+- The 43 "distinct genes" are 19 distinct detection patterns: alleles of one gene are counted separately.
+- Set against the resistance genotypes NCBI publishes for the same assemblies, the screen detects about one
+  third of the acquired resistance genes, and most of the allele names it reports are not the allele present.
+- Both MDR figures, the state ranking and the year trend are artefacts of the code or of the metadata.
 
-**3. The allele labels are wrong.** At 95% identity, BLAST cannot separate alleles that differ by a handful of
-bases, so it reports whichever reference sequence scores highest. Compared with AMRFinderPlus on the same
-assemblies: `CMY-23` is `blaCMY-2` (187 genomes in both), `CTX-M-4/5/6/7` is `blaCTX-M-2` (31 in both),
-`QnrB5` is `qnrB19` (52 in both), `MCR-1.6/1.19/1.23` is `mcr-1.1` (10 in both), and `aadA21–24` is
-`aadA1`/`aadA2`. The gene *families* are right; the allele names in every table and figure are not.
+### A. Visible in the notebook's own code and tables
 
-**4. The query set is far too small, so most resistance is invisible.** Restricting CARD to its 75
-*Salmonella*-annotated sequences leaves out the mobile determinants that actually circulate. Measured at gene
-family level against the AMRFinderPlus calls for the same 675 genomes, this screen recovers **692 of 2,064
-acquired determinants — 33.5%**. The largest misses: `tet(A)` in 296 genomes, the `sul` group in 334,
-`aph(3'')-Ib` in 79, `aph(6)-Id` in 78, `tet(B)` in 62, the `dfrA` group in 82, `floR` in 37 — none of which
-is ever searched for. 338 genomes come out of this screen with no acquired determinant at all. Of those,
-AMRFinderPlus also finds none in 251 — the screen is right about them — finds at least one in 46, and has no
-`AMR genotypes` entry for the remaining 41, so they cannot be checked either way.
+**1. Chromosomal genes are counted as resistance.** Eight of the 43 reference sequences are chromosomal genes
+of *S. enterica*: `AAC(6')-Iaa` and `AAC(6')-Iy` (one chromosomal acetyltransferase gene matched under two
+names; it is normally silent, [Magnet *et al.*, 1999](https://doi.org/10.1128/jb.181.21.6650-6655.1999)),
+`mdsA`, `mdsB`, `mdsC` and their regulator `golS` (an efflux system), `MdtK` (a transporter) and `sdiA` (a
+regulator). They are found in 93.6% to 100% of the cohort and supply **7.7 of the mean 10.1 sequences per
+genome (77%)**. They are the first eight bars of the figure above. The 44 genomes without the `mds`/`golS`
+block are all serovar Typhi or Paratyphi A. The notebook's discussion does call these genes intrinsic, but its
+counts, the group comparison, the PCA and the MDR classification all include them. With the eight set aside,
+**336 of the 716 genomes have no hit at all**.
 
-**5. Both multidrug-resistance numbers are artefacts.** The drug-class map is keyed on a `fasta_header` column
-that does not match the matrix column names, so every gene falls through to `Outros/Desconhecido`: the
-committed `classificacao_mdr.csv` has `N_Classes_Resistentes = 1` for all 716 genomes and the prevalence-by-class
-chart is a single bar at 100%. The next cell re-keys the map on the ARO accession, which works, but then
-counts every class of every gene — including the intrinsic efflux system, which alone spans several classes —
-and returns MDR = 100%. Neither 0% nor 100% should be quoted. A defensible figure needs issues 1, 2 and 4
-fixed first, and an explicit MDR definition (three or more classes, acquired determinants only, following
-[Magiorakos *et al.*, 2012](https://doi.org/10.1111/j.1469-0691.2011.03570.x)).
+**2. Alleles of one gene are counted as separate genes.** The BLAST cell keeps every reference sequence that
+passes the thresholds, so a genome with one `blaTEM` gene is scored as carrying nine. Nine `TEM` references
+match exactly the same 71 genomes; four `aadA` references the same 91; four `CTX-M` references the same 31;
+three `MCR-1` references the same 10; five more `CTX-M` references the same 2. Overall the 43 sequences form
+**19** distinct detection patterns. In the figure these are the bars of identical height. The notebook reads
+the tight cluster of `TEM` variants in its co-occurrence network as a sign of clonal plasmid spread; the
+cluster is this artefact.
 
-**6. "Year" is not the year of isolation.** It is the first four characters of the NCBI record's `Create
-date`, i.e. when the record entered the database. The temporal figure therefore shows deposition activity, not
-AMR over time.
+**3. The 8,557 are alignment rows, not genes.** They correspond to 7,216 distinct genome × reference pairs;
+the rest are additional rows for a pair already counted. The "coverage" value is alignment length over query
+length, which is why 116 rows exceed 100%. The table keeps neither the contig nor the coordinates of a hit,
+so hits cannot be located or told apart.
 
-**7. The geographic analysis rests on 18% of the cohort.** 589 of the 716 records carry only `Brazil` as
-location; the remaining 127 carry free-text strings that were never normalised (`Brazil:Sao Paulo, Sao Paulo`,
-`Brazil: Sao Paulo`, `Brazil:Sao Paulo` are three distinct values in the table). State-level conclusions — for
-instance that Goiás has the highest mean gene count — are drawn from a handful of records each and should be
-removed rather than re-run.
+### B. Set against the genotypes NCBI publishes (not part of the notebook)
 
-**8. The source comparison is 60% unclassified.** The isolation-source standardisation maps NCBI's free text
-onto six categories through a hand-written lookup table. Anything not in the table falls into
-`Outros/Desconhecido`, and that is where **433 of the 716 genomes** end up — more than the five named
-categories put together. The Kruskal–Wallis test is run across all six, so the largest group in it is the one
-with no meaning. The test should be re-run on the classified isolates only, and the lookup table extended
-until the unclassified share is small enough to report.
+The isolate export has a column, `AMR genotypes`, that no cell of the notebook reads. It holds the resistance
+genotype NCBI Pathogen Detection publishes for each assembly, which NCBI computes with its own tool,
+AMRFinderPlus ([NCBI pathogen FTP, ReadMe](https://ftp.ncbi.nlm.nih.gov/pathogen/ReadMe.txt)).
+**AMRFinderPlus was not run in this project**; the column simply came with the download. It is filled for 675
+of the 716 genomes and is used here, after the fact, as an outside reference. It is a second computational
+prediction, not a ground truth.
 
-**9. Genotype is not phenotype.** No susceptibility testing data is used anywhere. The presence of a gene is a
-statement about sequence, not about whether the isolate would be resistant in the laboratory, let alone in a
-patient.
+**4. Most allele names are not the allele present.** What NCBI reports for the genomes behind each BLAST
+label:
 
-**10. It does not run from a clone.** All paths are absolute Google Drive paths; several cells are disabled by
-wrapping them in `'''`, which also breaks *Run all*; 389 of the 716 assemblies and none of the two required
-input tables are in the repository; no environment file pins any version, and the BLAST and CARD versions used
-are not recorded. The "reproducibility audit" cell at the end only checks that files exist on the author's
-Drive — it cannot fail for anyone else, and passing it means nothing.
+| BLAST label in the notebook's tables | Genomes | NCBI's call for the same genomes |
+|---|---|---|
+| `CMY-23` | 187 | `blaCMY-2` in all 187 |
+| `QnrB5` | 52 | `qnrB19` in all 52 |
+| `CTX-M-4`, `-5`, `-6`, `-7` | 31 | `blaCTX-M-2` in all 31 |
+| `CTX-M-83`, `-84`, `-85`, `-86`, `-90` | 2 | `blaCTX-M-65` in both |
+| `MCR-1.6`, `-1.19`, `-1.23` | 10 | `mcr-1.1` in all 10 |
+| `aadA21`, `-22`, `-23`, `-24` | 91 | `aadA1` in 87, `aadA22` in the other 4 |
+| `AAC(6')-Ib11`, `AAC(6')-Ib-cr8` | 7 | `aac(6')-Ib` or `aac(6')-Ib'`, not the `-cr` variant |
+| nine `TEM` labels | 71 | `blaTEM-1` in 66, `blaTEM-135` in 3: the right name is one of the nine |
+| `Sent_cmlA` | 8 | `cmlA1` in 7, `cmlA4` in 1 |
+| `FosA7`, `dfrA8`, `dfrA25`, `MCR-9.1` | 229, 12, 3, 1 | the same gene (`fosA7` sub-variants in 9 of the 229) |
+
+The gene families are right. The allele names of the `CMY`, `CTX-M`, `QnrB`, `MCR-1` and `aadA` groups are
+not, and they are the names in every table and figure. The project's own table already hints at it: none of
+those labels has a perfect match in any genome (`CMY-23` is at 99.91% identity in all 187), while `dfrA8`,
+`dfrA25` and `MCR-9.1` match at 100%.
+
+**5. About two thirds of the acquired resistance genes are not detected.** Counting one determinant per gene
+group per genome, with the chromosomal block and point mutations left out and any allele accepted as a match
+(any `aadA` for any `aadA`), NCBI reports 2,062 acquired determinants in the 675 genomes. The BLAST screen has
+a hit for **705 of them (34%)**. It reports nothing that NCBI does not.
+
+- The figure barely moves with the counting rule: 34.8% if only NCBI entries tagged `COMPLETE` are counted,
+  33.8% if `sul1`/`sul2`/`sul3`, `mcr-1`/`mcr-9` and `fosA3`/`fosA7` are kept apart.
+- It leans on one gene. 229 of the 705 are `fosA7`, which was first described as a chromosomal gene of serovar
+  Heidelberg ([Rehman *et al.*, 2017](https://doi.org/10.1128/AAC.00410-17)); here it is in all 216 Heidelberg
+  genomes and only 13 others. Without it the screen detects 476 of 1,854 (26%).
+- What is missed, in number of genomes: the `sul` genes 334, `tet(A)` 296, `dfrA1`, `dfrA12` and other `dfrA`
+  alleles 82, `aph(3'')-Ib` 79, `aph(6)-Id` 78, `tet(B)` 62, `floR` 37, `aadA2` 31.
+- NCBI also reports a resistance point mutation in 331 of the 675 genomes (327 of the 335 entries are in
+  `gyrA`). A search for whole genes cannot see these.
+
+None of the missed genes and alleles is among the 43 reference sequences that ever produced a hit. The
+repository cannot show whether they were absent from the 75 queries or present and below the thresholds,
+because the query file was not committed. The selection rule makes absence the likely reason: a CARD sequence
+was kept only if its CARD entry names *Salmonella*, which in practice says where CARD's reference copy was
+sequenced, not which genes circulate in *Salmonella*.
+
+**6. "No resistance gene found" is wrong for at least 44 genomes.** Of the 336 genomes with no hit outside
+the chromosomal block, NCBI also reports no acquired gene in 251 and reports at least one in 44 (most often
+`dfrA`, `sul`, `tet(A)` and `aph(3'')-Ib`). For the other 41 the column is empty. Those 41 are all serovar
+Typhi or Paratyphi A and all lack the `mds` block, the one thing NCBI reports for otherwise susceptible
+genomes, so an empty cell most likely means that nothing was found; the repository cannot confirm it.
+
+### C. Statistics built on those counts
+
+**7. Both multidrug-resistance figures are artefacts.** The first classification looks up each matrix column
+in a map keyed on the full FASTA header, while the columns are BLAST query identifiers (the header cut at the
+first space). Nothing matches, every sequence falls into `Outros/Desconhecido`, every genome gets one class,
+and MDR is 0%. The committed `classificacao_mdr.csv` is that table, and the same broken map produces the
+single-bar chart of prevalence by drug class. The next cell re-keys the map on the ARO accession, which works,
+and then counts every drug class CARD lists for every hit. The 336 genomes with nothing but the chromosomal
+block all reach three classes, so MDR is 100%. The notebook's conclusions quote the 0% and never mention the
+100%. Neither should be quoted. The three-class threshold is usually credited to
+[Magiorakos *et al.* (2012)](https://doi.org/10.1111/j.1469-0691.2011.03570.x), whose definition is based on
+susceptibility testing and whose scope excludes *Salmonella*; a figure derived from genes alone would have to
+be labelled as predicted, and needs issues 1, 2 and 5 fixed first.
+
+**8. The source comparison is 60% unclassified, on a count that is 77% chromosomal.** 433 of the 716 genomes
+are in `Outros/Desconhecido`, more than the five named categories together: 146 had no isolation source, and
+287 had one that the lookup table does not contain (`slaughterhouse` 24, `flock environment broiler (Gallus
+gallus)` 20, `stool` 19, ...). The table has 24 entries, matched exactly and case-sensitively; they are the most frequent
+sources of the full 4,783-record export, and only 11 of them occur in the cohort. The Kruskal–Wallis test runs
+across all six groups, on the raw count of issue 1, with no post-hoc test. The cell's heading also announces a
+comparison by year; only the source is tested.
+
+### D. Cohort and metadata
+
+**9. The cohort is the first 775 accessions, not a sample of what was available.** The export lists 4,563
+records with an assembly and the Datasets table lists 4,561, but only 774 FASTA files were analysed. All 743
+that can be identified from this repository (the 716 of the cohort and 27 committed files that failed the
+quality criteria) sit in the first 775 rows of `data_summary.tsv`, which is sorted by accession. Accessions
+are issued roughly in order of submission, so this is the older part of the collection: the latest submission
+among them is from September 2023, and 2,391 of the listed assemblies are newer. How the 774 were chosen is
+not recorded.
+
+**10. The state ranking rests on a few genomes, some assigned to the wrong state.** 589 of the 716 records
+give only `Brazil` as location. The other 127 are free text, which the notebook maps to states by looking for
+each key of a ten-state dictionary anywhere inside the string. 117 get a state, and at least 8 of them get
+the wrong one, because the keys include two-letter codes that also occur inside city names: `Fraiburgo, SC` is
+counted as Goiás (`go`), `Paraiba` and `Curitiba` as Bahia (`ba`), `Ribeirao Preto` as Paraná (`pr`), and
+`Mato Grosso do Sul` as Mato Grosso. The conclusion that Goiás has the highest mean rests on two genomes, one
+of which is the Fraiburgo record.
+
+**11. "Year" is not the year of isolation.** It is the year the record entered Pathogen Detection. The
+temporal figure plots the mean count per genome against that year under a title that reads "2015 – 2026",
+while the cohort has records from 2015 to 2023 only, and two genomes in each of the first and last years.
+
+**12. Genotype is not phenotype.** No susceptibility data is used anywhere. The presence of a gene is a
+statement about sequence, not about whether the isolate would be resistant in the laboratory. The notebook
+says so itself.
+
+### E. Reproducibility
+
+**13. It does not run from a clone, and the saved notebook is not one clean run.**
+
+- It is tied to Colab and to one Drive: `drive.mount`, `!pip`, `!apt-get` and `%cd` commands, every data path
+  under `/content/drive/MyDrive/Colab Notebooks/ResistoMap/`, and a temporary BLAST folder under `/content/`.
+- Seven cells are disabled by an opening `'''` that is never closed. Each is a syntax error (the saved output
+  of the first shows it), so *Run all* stops there. One of them builds the CARD reference table that the BLAST
+  and MDR cells need, and writes it to a different folder from the one those cells read.
+- Execution counts are out of order and several cells keep outputs without a count, so the saved notebook is
+  not the record of one top-to-bottom run.
+- The inputs listed under [What is in this repository](#what-is-in-this-repository) are missing, and so are
+  354 of the 716 cohort assemblies. The BLAST cell skips a genome whose file is missing without any message,
+  and the matrix step then records it as carrying nothing.
+- No environment file exists. Versions are visible only in saved installation logs: Python 3.13, Biopython
+  1.88, pandas 2.2.3, numpy 2.4.6 and BLAST+ 2.12.0. The CARD version is not recorded at all.
+- The return codes of `makeblastdb` and `blastn` are never checked, and one temporary output file is reused
+  for every genome.
+- The final "reproducibility audit" cell checks that 16 files exist on the author's Drive and prints their
+  row counts. It compares nothing, so it passes as long as the files are there. Seven of the 16 are not in
+  this repository.
 
 ---
 
 ## Reproducing it
 
-The notebook as committed will not run anywhere but the author's Drive. To re-run the analysis you would need:
+**The review** runs from a clone with no installation:
 
-1. `NCBI dataset isolates.csv` — the isolate browser export from NCBI Pathogen Detection, filtered to
-   *Salmonella enterica*, location Brazil.
-2. The genome assemblies for those records, from NCBI Datasets (389 of the 716 are in `Data/`).
+```
+python3 audit/check_readme_numbers.py
+```
+
+**The notebook** as committed runs only on the author's Drive. Re-running the analysis would take:
+
+1. `NCBI dataset isolates.csv`: the isolate browser export from NCBI Pathogen Detection, *Salmonella
+   enterica*, location Brazil.
+2. The 774 assemblies the notebook was run on, from NCBI Datasets. The 716 of the cohort are listed in column
+   `Arquivo` of `2_inclusão_exclusão/inclusão_exclusão.csv`; 362 of them are in `Data/`. The 58 that failed
+   the quality criteria are not listed anywhere (27 of them are among the committed files).
 3. CARD's `aro_index.tsv` and `nucleotide_fasta_protein_homolog_model.fasta` from
-   <https://card.mcmaster.ca/download>, plus the derived `referencia_card_salmonella.csv` that the first,
-   now-disabled, section of the notebook builds.
-4. BLAST+ (`apt-get install ncbi-blast+`; 2.12.0 in the original run) and Python 3.13, the Colab runtime at the
-   time, with Biopython, pandas,
-   numpy, scipy, matplotlib, seaborn, networkx and scikit-learn.
-5. Every `/content/drive/MyDrive/Colab Notebooks/ResistoMap/...` path rewritten to a local path.
+   <https://card.mcmaster.ca/download>, then the disabled reference-builder cell re-enabled to produce
+   `referencia_card_salmonella.csv` and `referencia_card_completa.csv`, and its output moved into the
+   `Referências CARD/` subfolder the later cells read.
+4. BLAST+ (2.12.0 in the original run) and Python 3.13 with Biopython, pandas, numpy, scipy, matplotlib,
+   seaborn, networkx and scikit-learn.
+5. The Colab-only cell removed, the other disabled cells deleted, and every `/content/...` path replaced by a
+   local one.
+6. Every cohort FASTA in place before the BLAST cell runs, because a missing file is skipped silently.
 
-Expect a few hours of BLAST on 716 genomes on a single machine.
+The notebook records no run time.
 
 ---
 
 ## What the rewrite will change
 
 This repository is discontinued. The analysis will be rewritten from scratch in
-[ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr), as a reproducible pipeline built milestone by milestone. As of December 2026 that work
-has not started. The design planned for it:
+[ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr), as a reproducible pipeline built milestone by
+milestone. As of December 2026 that work has not started. The design planned for it:
 
 - **AMRFinderPlus as the caller**, with the Reference Gene Catalog and the `--organism Salmonella` option, so
-  that allele naming, point mutations and the intrinsic/acquired distinction come from a curated source
-  instead of from a BLAST identity threshold. The BLAST screen will be kept as a second, independent method,
-  and the agreement between the two reported as a result in its own right.
+  that allele naming, point mutations and the handling of intrinsic genes come from a curated source instead
+  of from a BLAST identity threshold. This is the method the first README announced and this
+  repository never implemented. The BLAST screen will be kept as a second, independent method, and the
+  agreement between the two reported as a result in its own right.
 - **Nextflow + containers**, with every tool and every database version pinned and recorded in the run
   manifest.
 - **A declared cohort**: export date, filters and accession list versioned in the repository, data downloaded
   by the pipeline rather than committed.
 - **Tests and continuous integration**, with a small test cohort that runs in minutes.
-- **Named analysis decisions**: acquired determinants only for counts, one call per locus, an explicit MDR
-  definition, collection date rather than creation date, and location normalised or dropped.
+- **Named analysis decisions**: acquired determinants only for counts, one call per locus, an explicit and
+  labelled definition of predicted MDR, collection date rather than creation date, and location normalised or
+  dropped.
 
 ---
 
@@ -307,27 +469,39 @@ Bioinformatics programme at the Universidade Federal de Minas Gerais (UFMG), tak
 September and October 2026.
 
 Every commit in this repository was made by **Nathan Bryce Amarante de Sá**
-([@Nathanamarante](https://github.com/Nathanamarante)) — Biomedical Sciences graduate, MSc student in
+([@Nathanamarante](https://github.com/Nathanamarante)), Biomedical Sciences graduate and MSc student in
 Bioinformatics at UFMG.
 
 ---
 
 ## References
 
-- Feldgarden M. *et al.* (2021) AMRFinderPlus and the Reference Gene Catalog facilitate examination of the
-  genomic links among antimicrobial resistance, stress response, and virulence. *Scientific Reports* 11:12728.
-  <https://doi.org/10.1038/s41598-021-91456-0>
-- Alcock B. P. *et al.* (2023) CARD 2023: expanded curation, support for machine learning, and resistome
-  prediction at the Comprehensive Antibiotic Resistance Database. *Nucleic Acids Research* 51:D690–D699.
-  <https://doi.org/10.1093/nar/gkac920>
+**Software and data used by the notebook**
+
 - Camacho C. *et al.* (2009) BLAST+: architecture and applications. *BMC Bioinformatics* 10:421.
   <https://doi.org/10.1186/1471-2105-10-421>
 - Cock P. J. A. *et al.* (2009) Biopython: freely available Python tools for computational molecular biology
   and bioinformatics. *Bioinformatics* 25:1422–1423. <https://doi.org/10.1093/bioinformatics/btp163>
+- Alcock B. P. *et al.* (2023) CARD 2023: expanded curation, support for machine learning, and resistome
+  prediction at the Comprehensive Antibiotic Resistance Database. *Nucleic Acids Research* 51:D690–D699.
+  <https://doi.org/10.1093/nar/gkac920>
+- NCBI Pathogen Detection. <https://www.ncbi.nlm.nih.gov/pathogens/>
+
+**Cited in the review; not used by the notebook**
+
+- Feldgarden M. *et al.* (2021) AMRFinderPlus and the Reference Gene Catalog facilitate examination of the
+  genomic links among antimicrobial resistance, stress response, and virulence. *Scientific Reports* 11:12728.
+  <https://doi.org/10.1038/s41598-021-91456-0>. Cited because NCBI computes the `AMR genotypes` column with
+  it.
 - Magiorakos A.-P. *et al.* (2012) Multidrug-resistant, extensively drug-resistant and pandrug-resistant
   bacteria: an international expert proposal for interim standard definitions for acquired resistance.
   *Clinical Microbiology and Infection* 18:268–281. <https://doi.org/10.1111/j.1469-0691.2011.03570.x>
-- NCBI Pathogen Detection. <https://www.ncbi.nlm.nih.gov/pathogens/>
+- Magnet S., Courvalin P., Lambert T. (1999) Activation of the cryptic *aac(6')-Iy* aminoglycoside resistance
+  gene of *Salmonella* by a chromosomal deletion generating a transcriptional fusion. *Journal of
+  Bacteriology* 181:6650–6655. <https://doi.org/10.1128/jb.181.21.6650-6655.1999>
+- Rehman M. A. *et al.* (2017) First detection of a fosfomycin resistance gene, *fosA7*, in *Salmonella
+  enterica* serovar Heidelberg isolated from broiler chickens. *Antimicrobial Agents and Chemotherapy*
+  61:e00410-17. <https://doi.org/10.1128/AAC.00410-17>
 
 ---
 
