@@ -1,0 +1,204 @@
+
+==============================================================================
+1. THE BLAST TABLE (6_genes_resistencia)
+==============================================================================
+rows                                         8557
+distinct genome x reference pairs            7216
+rows with 'coverage' above 100%              116
+genomes with at least one row                716 of 716
+distinct reference sequences                 43
+references per genome                        mean 10.08, median 9, range 4-24
+distinct detection patterns                  19
+
+genomes  best identity (min-max; genomes at 100%)   reference sequences sharing the pattern
+    716   98.06-100.00; 185 at 100%            AAC(6')-Iaa, AAC(6')-Iy, sdiA
+    710   97.75- 99.93;   0 at 100%            MdtK
+    672   98.53-100.00; 154 at 100%            golS, mdsA
+    670   98.89-100.00; 148 at 100%            mdsB
+    670   97.39-100.00; 150 at 100%            mdsC
+    229   96.22-100.00; 220 at 100%            FosA7
+    187   99.91- 99.91;   0 at 100%            CMY-23
+     91   98.19- 99.75;   0 at 100%            aadA21, aadA22, aadA23, aadA24
+     71   99.53-100.00;   3 at 100%            TEM-1, TEM-103, TEM-108, TEM-131, TEM-135, TEM-138, TEM-144, TEM-169, TEM-188
+     52   99.12- 99.40;   0 at 100%            QnrB5
+     31   99.20- 99.20;   0 at 100%            CTX-M-4, CTX-M-5, CTX-M-6, CTX-M-7
+     12  100.00-100.00;  12 at 100%            dfrA8
+     10   99.94- 99.94;   0 at 100%            MCR-1.19, MCR-1.23, MCR-1.6
+      8   97.95- 99.74;   0 at 100%            Sent_cmlA
+      7   99.64- 99.82;   0 at 100%            AAC(6')-Ib-cr8, AAC(6')-Ib11
+      3  100.00-100.00;   3 at 100%            dfrA25
+      2   99.89- 99.89;   0 at 100%            CTX-M-83, CTX-M-84, CTX-M-85, CTX-M-86, CTX-M-90
+      1  100.00-100.00;   1 at 100%            MCR-9.1
+      1   99.58- 99.58;   0 at 100%            dfrA15b
+
+best identity of the TEM-1 reference alone   99.88, 0 genomes at 100%
+
+==============================================================================
+2. THE CHROMOSOMAL BLOCK (README issue 1)
+==============================================================================
+mean chromosomal references per genome       7.74 of 10.08 (76.8%)
+   AAC(6')-Iaa    716 genomes (100.0%)
+   AAC(6')-Iy     716 genomes (100.0%)
+   sdiA           716 genomes (100.0%)
+   MdtK           710 genomes (99.2%)
+   mdsA           672 genomes (93.9%)
+   mdsB           670 genomes (93.6%)
+   mdsC           670 genomes (93.6%)
+   golS           672 genomes (93.9%)
+genomes with none of mdsA/mdsB/mdsC/golS     44
+   their serovar, as given in the export:    Typhi 39, Paratyphi A 5
+genomes with nothing outside the block       336 of 716 (46.9%)
+
+==============================================================================
+3. THE COHORT TABLE (5_remocao_duplicatas)
+==============================================================================
+genomes                                      716
+Location is exactly 'Brazil'                 589
+Location is anything else                    127 (17.7%), 40 distinct strings
+Year equals the first 4 characters of 'Create date' in 716 of 716 rows
+genomes per Year                             2015: 2, 2016: 88, 2017: 72, 2018: 185, 2019: 81, 2020: 51, 2021: 148, 2022: 87, 2023: 2
+standardised isolation source:
+   Outros/Desconhecido             433 (60.5%)
+   Clínico (Humano/Animal)         112 (15.6%)
+   Ambiental (Água)                 60 (8.4%)
+   Alimento (Carne/Processados)     55 (7.7%)
+   Animal (Avícola)                 41 (5.7%)
+   Alimento (Geral)                 15 (2.1%)
+   of 'Outros/Desconhecido': 146 had no isolation source at all, 287 had one that is not in the lookup table
+   most frequent sources left unclassified:  slaughterhouse 24, flock environment broiler (Gallus gallus) 20, stool 19, slaughterhouse (Gallus gallus) 10, Mesenteric Lymph Node 8
+assembly FASTA files in the repository       389; 362 belong to the cohort, 27 do not
+data_summary.tsv                             4561 assemblies, sorted by accession: True
+assemblies identifiable from this repository 743 (cohort plus committed FASTA); they sit in rows 1-775 of that table
+   latest submission date among them         2023-09-23; 2391 listed assemblies are newer
+   rows 1-775 that match no cohort row and no committed FASTA: 32
+   assemblies listed after row 775            3786, submitted from 2022-05-18 to 2026-11-06
+   identifiable assemblies submitted after 2022-05-18: 2 of 743; GCA_019038795.2 (2023-02-07); GCA_019038955.3 (2023-09-23)
+
+==============================================================================
+4. COMPARISON WITH THE `AMR genotypes` COLUMN (NCBI's AMRFinderPlus calls)
+==============================================================================
+genomes with a non-empty column              675 of 716
+entries by tag                               COMPLETE 3400, POINT 335, PARTIAL 33, PARTIAL_END_OF_CONTIG 32, MISTRANSLATION 8, HMM 1
+genomes with at least one POINT entry        331 (point mutations; outside what a gene-presence screen can see)
+POINT entries by gene                        gyrA 327, gyrB 3, ramR 2, parC 1, pmrA 1, pmrB 1
+
+Acquired determinants NCBI reports, and how many the BLAST screen also has
+(one determinant = one gene group in one genome; chromosomal block and POINT excluded):
+   primary: gene groups, every non-POINT entry                     705 of 2062 = 34.2%; BLAST-only 0
+   NCBI entries tagged COMPLETE only                               705 of 2023 = 34.8%; BLAST-only 0
+   sul1/2/3, mcr-1/9 and fosA3/7 kept apart                        705 of 2085 = 33.8%; BLAST-only 0
+   primary rule with fosA7 left out on both sides                  476 of 1831 = 26.0%; BLAST-only 0
+   exact allele label required                                     311 of 2108 = 14.8%; BLAST-only 1363
+
+How labels fall into gene groups (groups seen on both sides):
+   aac(6')-ib  NCBI: aac(6')-Ib, aac(6')-Ib'  |  BLAST: AAC(6')-Ib-cr8, AAC(6')-Ib11
+   aada        NCBI: aadA1, aadA12, aadA15, aadA2, aadA22, aadA5, aadA8  |  BLAST: aadA21, aadA22, aadA23, aadA24
+   cmla        NCBI: cmlA1, cmlA4  |  BLAST: Sent_cmlA
+   cmy         NCBI: blaCMY, blaCMY-2  |  BLAST: CMY-23
+   ctx-m       NCBI: blaCTX-M, blaCTX-M-2, blaCTX-M-65, blaCTX-M-8  |  BLAST: CTX-M-4, CTX-M-5, CTX-M-6, CTX-M-7, CTX-M-83, CTX-M-84, CTX-M-85, CTX-M-86, CTX-M-90
+   dfra        NCBI: dfrA1, dfrA12, dfrA14, dfrA15, dfrA17, dfrA25, dfrA50, dfrA51, dfrA8  |  BLAST: dfrA15b, dfrA25, dfrA8
+   fosa        NCBI: fosA3, fosA7, fosA7.3, fosA7.4, fosA7.6, fosA7.8  |  BLAST: FosA7
+   mcr         NCBI: mcr-1.1, mcr-9.1  |  BLAST: MCR-1.19, MCR-1.23, MCR-1.6, MCR-9.1
+   qnrb        NCBI: qnrB, qnrB19, qnrB2  |  BLAST: QnrB5
+   tem         NCBI: blaTEM, blaTEM-1, blaTEM-116, blaTEM-135  |  BLAST: TEM-1, TEM-103, TEM-108, TEM-131, TEM-135, TEM-138, TEM-144, TEM-169, TEM-188
+Groups NCBI reports that have no BLAST hit in any genome: aac(3)-ii, aac(3)-iid, aac(3)-iie, aac(3)-iva, aac(3)-via, ant(2'')-ia, aph(3'')-ib, aph(3')-ia, aph(3')-iia, aph(3')-via, aph(4)-ia, aph(6)-ic, aph(6)-id, ble, bleo, cata, estx, flor, fosl, kpc, lnu(a), lnu(g), mph(a), mph(b), oqxa, oqxb, oxa, qnre, qseb, qsec, sat, sul, tet(a), tet(b), tet(c), tet(d), tet(m)
+Groups with a BLAST hit that NCBI never reports: none
+
+Genomes in which NCBI reports the group and the BLAST screen has no hit for it:
+   sul 334, tet(a) 296, dfra 82, aph(3'')-ib 79, aph(6)-id 78, tet(b) 62
+   flor 37, aada 36, aph(3')-ia 36, aac(3)-iva 33, aph(4)-ia 33, aac(3)-via 25
+   sat 25, cata 20, estx 19, oxa 14, ctx-m 12, qnre 11
+   tet(c) 10, aac(3)-iid 9, bleo 9, lnu(g) 9, aph(3')-iia 8, aph(6)-ic 8
+   ble 8, aac(3)-iie 7, ant(2'')-ia 7, fosa 7, oqxa 7, oqxb 7
+   qnrb 6, tet(m) 6, tem 3, cmy 2, fosl 2, mph(a) 2
+   aac(3)-ii 1, aph(3')-via 1, kpc 1, lnu(a) 1, mph(b) 1, qseb 1
+   qsec 1, tet(d) 1
+
+What NCBI calls the genomes behind each BLAST label (entries of the same group):
+   FosA7  [229 genomes]
+      fosA7: 220; fosA7.6: 3; fosA7.3: 2; fosA7.4: 2; fosA7.8: 2
+   CMY-23  [187 genomes]
+      blaCMY-2: 181; blaCMY + blaCMY-2: 6
+   aadA21, aadA22, aadA23, aadA24  [91 genomes]
+      aadA1: 79; aadA1 + aadA2: 5; aadA22: 4; aadA1 + aadA12 + aadA15 + aadA22: 1; aadA1 + aadA15: 1; aadA1 + aadA2 + aadA22: 1
+   TEM-1, TEM-103, TEM-108, TEM-131, TEM-135, TEM-138, TEM-144, TEM-169, TEM-188  [71 genomes]
+      blaTEM-1: 66; blaTEM-135: 3; blaTEM: 1; blaTEM-116: 1
+   QnrB5  [52 genomes]
+      qnrB19: 52
+   CTX-M-4, CTX-M-5, CTX-M-6, CTX-M-7  [31 genomes]
+      blaCTX-M-2: 29; blaCTX-M + blaCTX-M-2: 1; blaCTX-M-2 + blaCTX-M-8: 1
+   dfrA8  [12 genomes]
+      dfrA8: 11; dfrA12 + dfrA8: 1
+   MCR-1.19, MCR-1.23, MCR-1.6  [10 genomes]
+      mcr-1.1: 10
+   Sent_cmlA  [8 genomes]
+      cmlA1: 7; cmlA4: 1
+   AAC(6')-Ib-cr8, AAC(6')-Ib11  [7 genomes]
+      aac(6')-Ib': 5; aac(6')-Ib: 2
+   dfrA25  [3 genomes]
+      dfrA25: 3
+   CTX-M-83, CTX-M-84, CTX-M-85, CTX-M-86, CTX-M-90  [2 genomes]
+      blaCTX-M-65: 2
+   MCR-9.1  [1 genomes]
+      mcr-9.1: 1
+   dfrA15b  [1 genomes]
+      dfrA15 + dfrA51: 1
+
+aadA and TEM in detail:
+   NCBI aadA1      in  90 genomes; BLAST has a aada hit in  87;   3 carry no other aada entry and get no hit
+   NCBI aadA2      in  37 genomes; BLAST has a aada hit in   6;  31 carry no other aada entry and get no hit
+   NCBI aadA22     in   6 genomes; BLAST has a aada hit in   6;   0 carry no other aada entry and get no hit
+   NCBI blaTEM-1   in  66 genomes; BLAST has a tem hit in  66;   0 carry no other tem entry and get no hit
+   NCBI blaTEM-135 in   3 genomes; BLAST has a tem hit in   3;   0 carry no other tem entry and get no hit
+
+Genomes with no BLAST hit outside the chromosomal block: 336
+   NCBI reports no acquired gene either      251
+      with nothing but the mds genes in the column: 208; with a point mutation too: 43
+   NCBI reports at least one                 44
+      dfra 18, sul 17, tet(a) 16, aada 15, aph(3'')-ib 15, aph(6)-id 14, tet(b) 9, aac(3)-iva 5
+   the column is empty                       41
+Genomes with an empty column: 41; with no BLAST hit outside the block: 41; with none of mdsA/mdsB/mdsC/golS: 41
+   their serovar, as given in the export:    Typhi 37, Paratyphi A 4
+
+FosA7 by BLAST: 229 genomes; serotype computed by NCBI is Heidelberg: 216 genomes; both: 216
+   FosA7 carriers by computed serotype:      Heidelberg 216, - 4:r:1,2 3, Grumpensis 3, Alachua 2, Meleagridis 2, Derby 1
+   by the submitter's `Serovar` column instead: Heidelberg 216 genomes, 205 of them with FosA7; the column is blank for 143 of 716 genomes
+   NCBI reports fosA7 in 231 genomes (229 complete, 2 partial only); without a BLAST FosA7 hit: 2
+
+Misses inside the gene groups that do have a BLAST hit somewhere:
+   dfra    82 genomes: dfrA1 51; dfrA12 22; dfrA51 3; dfrA12 + dfrA50 2; dfrA14 2; dfrA12 (partial) 1; dfrA17 1
+   aada    36 genomes: aadA2 29; aadA1 (partial) 3; aadA2 (partial) 2; aadA5 1; aadA8 1
+   ctx-m   12 genomes: blaCTX-M-8 12
+   fosa     7 genomes: fosA3 5; fosA7 (partial) 2
+   qnrb     6 genomes: qnrB (partial) 4; qnrB2 2
+   tem      3 genomes: blaTEM (partial) 3
+   cmy      2 genomes: blaCMY (partial) 2
+
+==============================================================================
+5. THE NOTEBOOK'S OWN LOOKUP TABLES, APPLIED AGAIN (README issues 7 to 10 and 13)
+==============================================================================
+notebook cells                               84, 33 of them code
+code cells with an unclosed ''' string         7 (cell index 13, 14, 15, 16, 17, 22, 23, counted from 0)
+
+first MDR table, genomes by (label, number of classes): (Não-MDR, 1) 716
+
+isolation-source table                       24 entries onto 6 categories; exact lookup reproduces the committed column in 716 of 716 rows
+   entries that occur in the cohort          11
+   the notebook's saved output lists the 19 most frequent named sources of the export; 19 of them are in the table
+   unclassified strings that are placeholders: 12 genomes (not provided 6, not known 5, not collected 1)
+   `fresh water stream` in the cohort: 13 genomes
+   `dam water` in the cohort: 46 genomes
+
+state table                                  21 keys for 10 states, matched as substrings
+   records given a state                     117; with a place named and no state found: 10; given the wrong state: 8
+   genomes and mean count per state:         GO 2 (18.00), MG 3 (12.33), RJ 1 (12.00), PR 8 (11.75), RS 5 (11.40), SC 1 (10.00), BA 3 (8.33), MT 2 (8.00), SP 92 (7.90)
+   wrong assignments:
+      1 x 'Brazil: Curitiba': counted as BA through the key 'ba', is in PR
+      1 x 'Brazil: Fraiburgo, SC': counted as GO through the key 'go', is in SC
+      2 x 'Brazil: Mato Grosso do Sul': counted as MT through the key 'mato grosso', is in MS
+      1 x 'Brazil: Ribeirao Preto': counted as PR through the key 'pr', is in SP
+      1 x 'Brazil: Rio de Janeiro, Sao Jose do Vale do Rio Preto': counted as PR through the key 'pr', is in RJ
+      2 x 'Brazil:Paraiba': counted as BA through the key 'ba', is in PB
+
+files the notebook's final cell checks       16 (10 tables, 6 figures); not in this repository: 7
+   métricas_fundamentais.csv, padronização_fonte.csv, matriz_presenca_ausencia_amr.csv, prevalencia_genes.csv, coordenadas_pca.csv, heatmap_prevalencia_fontes.png, rede_coocorrencia_genes.png
