@@ -6,14 +6,14 @@ from Brazil.**
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Google%20Colab-F37626?logo=jupyter&logoColor=white)
 ![BLAST+](https://img.shields.io/badge/BLAST%2B-2.12.0-005571)
-![Status](https://img.shields.io/badge/status-discontinued%2C%20rewrite%20planned-lightgrey)
+![Status](https://img.shields.io/badge/status-discontinued%2C%20rewrite%20in%20progress-lightgrey)
 
 🇧🇷 [Leia em português](README.pt.md)
 
 > **Read this first.** This project is **discontinued** and this repository will not be updated. It is the
-> **coursework version**, kept public as a record of where the work started. The analysis will be rewritten
-> from scratch in [ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr); as of December 2026 that
-> rewrite has not started.
+> **coursework version**, kept public as a record of where the work started. The analysis is being
+> rewritten from scratch in [ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr); as of December
+> 2026 that work is in progress and none of its code has been published yet.
 >
 > **How this page is organised.** [Method](#method-as-implemented) and
 > [Results](#results-as-the-notebook-reports-them) describe what `ResistoMap.ipynb` does and what its saved
@@ -496,9 +496,10 @@ The notebook records no run time.
 
 ## What the rewrite will change
 
-This repository is discontinued. The analysis will be rewritten from scratch in
+This repository is discontinued. The analysis is being rewritten from scratch in
 [ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr), as a reproducible pipeline built milestone by
-milestone. As of December 2026 that work has not started. The design planned for it:
+milestone. As of December 2026 that work is in progress, with no code published yet. The design planned for
+it:
 
 - **AMRFinderPlus as the caller**, with the Reference Gene Catalog and the `--organism Salmonella` option, so
   that allele naming, point mutations and the handling of intrinsic genes come from a curated source instead

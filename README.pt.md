@@ -5,14 +5,14 @@
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Google%20Colab-F37626?logo=jupyter&logoColor=white)
 ![BLAST+](https://img.shields.io/badge/BLAST%2B-2.12.0-005571)
-![Status](https://img.shields.io/badge/status-descontinuado%2C%20reescrita%20planejada-lightgrey)
+![Status](https://img.shields.io/badge/status-descontinuado%2C%20reescrita%20em%20andamento-lightgrey)
 
 🇬🇧 [Read in English](README.md)
 
 > **Leia isto primeiro.** Este projeto foi **descontinuado** e este repositório não será mais atualizado. Ele é
-> a **versão da disciplina**, mantida pública como registro de onde o trabalho começou. A análise será
-> reescrita do zero no [ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr); até dezembro de 2026,
-> essa reescrita não havia começado.
+> a **versão da disciplina**, mantida pública como registro de onde o trabalho começou. A análise está
+> sendo reescrita do zero no [ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr); em dezembro de
+> 2026, esse trabalho está em andamento e nenhum código dele foi publicado ainda.
 >
 > **Como esta página está organizada.** [Método](#método-como-foi-implementado) e
 > [Resultados](#resultados-como-o-notebook-relata) descrevem o que o `ResistoMap.ipynb` faz e o que as saídas
@@ -512,9 +512,10 @@ O notebook não registra o tempo de execução.
 
 ## O que a reescrita vai mudar
 
-Este repositório foi descontinuado. A análise será reescrita do zero no
+Este repositório foi descontinuado. A análise está sendo reescrita do zero no
 [ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr), como um pipeline reprodutível construído por
-etapas. Até dezembro de 2026, esse trabalho não havia começado. O desenho planejado para ele:
+etapas. Em dezembro de 2026, esse trabalho está em andamento, ainda sem código publicado. O desenho planejado
+para ele:
 
 - **AMRFinderPlus como ferramenta de identificação dos genes**, com o Reference Gene Catalog e a opção
   `--organism Salmonella`, para que a nomenclatura de alelos, as mutações pontuais e o tratamento dos genes
