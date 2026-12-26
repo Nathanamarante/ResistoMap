@@ -520,16 +520,16 @@ para ele:
 - **AMRFinderPlus como ferramenta de identificação dos genes**, com o Reference Gene Catalog e a opção
   `--organism Salmonella`, para que a nomenclatura de alelos, as mutações pontuais e o tratamento dos genes
   intrínsecos venham de uma fonte curada, e não de um limiar de identidade do BLAST. É o método que o README
-  original anunciava e que este repositório nunca implementou. O rastreio por BLAST será mantido como um
-  segundo método, independente, e a concordância entre os dois será relatada como um resultado por si só.
+  original anunciava e que este repositório nunca implementou. Será a única ferramenta de detecção, e as
+  chamadas dela serão comparadas com os genótipos que o NCBI publica para os mesmos isolados.
 - **Nextflow + contêineres**, com cada ferramenta e cada versão de banco fixadas e registradas no manifesto
   da execução.
 - **Uma coorte declarada**: data da exportação, filtros e lista de acessos versionados no repositório, dados
   baixados pelo pipeline em vez de versionados.
 - **Testes e integração contínua**, com uma coorte de teste pequena que roda em minutos.
-- **Decisões de análise declaradas**: só determinantes adquiridos nas contagens, uma chamada por locus, uma
-  definição explícita e rotulada de MDR predito, data de coleta em vez de data de criação, e local normalizado
-  ou descartado.
+- **Decisões de análise declaradas**: genes adquiridos e mutações pontuais de resistência conhecidas entram nas
+  contagens, genes intrínsecos ficam de fora por uma regra com fonte, uma definição explícita e rotulada de MDR
+  predito, data de coleta em vez de data de criação, e estado preenchido só quando o registro o informa.
 
 ---
 

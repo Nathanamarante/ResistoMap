@@ -504,16 +504,16 @@ it:
 - **AMRFinderPlus as the caller**, with the Reference Gene Catalog and the `--organism Salmonella` option, so
   that allele naming, point mutations and the handling of intrinsic genes come from a curated source instead
   of from a BLAST identity threshold. This is the method the original README announced and this
-  repository never implemented. The BLAST screen will be kept as a second, independent method, and the
-  agreement between the two reported as a result in its own right.
+  repository never implemented. It will be the only detection tool, and its calls will be compared with the
+  genotypes NCBI publishes for the same isolates.
 - **Nextflow + containers**, with every tool and every database version pinned and recorded in the run
   manifest.
 - **A declared cohort**: export date, filters and accession list versioned in the repository, data downloaded
   by the pipeline rather than committed.
 - **Tests and continuous integration**, with a small test cohort that runs in minutes.
-- **Named analysis decisions**: acquired determinants only for counts, one call per locus, an explicit and
-  labelled definition of predicted MDR, collection date rather than creation date, and location normalised or
-  dropped.
+- **Named analysis decisions**: acquired genes and known resistance point mutations counted, intrinsic genes
+  left out by a rule with a source, an explicit and labelled definition of predicted MDR, collection date
+  rather than creation date, and state filled in only when the record states it.
 
 ---
 
