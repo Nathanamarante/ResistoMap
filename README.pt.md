@@ -5,14 +5,14 @@
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Google%20Colab-F37626?logo=jupyter&logoColor=white)
 ![BLAST+](https://img.shields.io/badge/BLAST%2B-2.12.0-005571)
-![Status](https://img.shields.io/badge/status-descontinuado%2C%20reescrita%20em%20andamento-lightgrey)
+![Status](https://img.shields.io/badge/status-descontinuado%2C%20reescrita%20em%20prepara%C3%A7%C3%A3o-lightgrey)
 
 🇬🇧 [Read in English](README.md)
 
 > **Leia isto primeiro.** Este projeto foi **descontinuado** e este repositório não será mais atualizado. Ele é
-> a **versão da disciplina**, mantida pública como registro de onde o trabalho começou. A análise está
-> sendo reescrita do zero no [ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr); em dezembro de
-> 2026, esse trabalho está em andamento e nenhum código dele foi publicado ainda.
+> a **versão da disciplina**, mantida pública como registro de onde o trabalho começou. A análise vai
+> ser reescrita do zero no [ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr); em dezembro de
+> 2026, esse repositório tem o plano e ainda nenhum código.
 >
 > **Como esta página está organizada.** [Método](#método-como-foi-implementado) e
 > [Resultados](#resultados-como-o-notebook-relata) descrevem o que o `ResistoMap.ipynb` faz e o que as saídas
@@ -512,9 +512,9 @@ O notebook não registra o tempo de execução.
 
 ## O que a reescrita vai mudar
 
-Este repositório foi descontinuado. A análise está sendo reescrita do zero no
+Este repositório foi descontinuado. A análise vai ser reescrita do zero no
 [ResistoMapBr](https://github.com/Nathanamarante/ResistoMapBr), como um pipeline reprodutível construído por
-etapas. Em dezembro de 2026, esse trabalho está em andamento, ainda sem código publicado. O desenho planejado
+etapas. Em dezembro de 2026, esse trabalho está em preparação, ainda sem código publicado. O desenho planejado
 para ele:
 
 - **AMRFinderPlus como ferramenta de identificação dos genes**, com o Reference Gene Catalog e a opção
